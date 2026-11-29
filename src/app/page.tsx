@@ -4,10 +4,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {motion} from 'framer-motion';
 import {ArrowRight,Crown,Gamepad2,Heart,Plus,Star,Trophy} from 'lucide-react';
-import {GlassPanel} from '@/components/hud/GlassPanel';
-import {GameButton} from '@/components/hud/GameButton';
-import {LeaderboardRow} from '@/components/hud/LeaderboardRow';
-import {getSignedInName} from '@/lib/supabase';
+import {GlassPanel} from '@/src/components/hud/GlassPanel';
+import {GameButton} from '@/src/components/hud/GameButton';
+import {LeaderboardRow} from '@/src/components/hud/LeaderboardRow';
+import {getSignedInName} from '@/src/lib/supabase';
 const ranks=[{name:'TilkiMaster',time:58.2},{name:'KızılKuyruk16',time:61.42},{name:'FoxLegend',time:63.17},{name:'Doğuş',time:66.45,isYou:true}];
 export default function HomePage(){
  const [name,setName]=useState('Oyuncu');

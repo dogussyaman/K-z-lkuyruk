@@ -57,7 +57,12 @@
     "react-native-url-polyfill": "^2.0.0",
     "react-native-web": "^0.21.2",
     "react-native-webview": "13.16.1",
-    "react-native-worklets": "0.10.1"
+    "react-native-worklets": "0.10.1",
+    "next": "^16.0.0",
+    "zustand": "^5.0.8",
+    "framer-motion": "^12.23.24",
+    "howler": "^2.2.4",
+    "lucide-react": "^0.544.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",

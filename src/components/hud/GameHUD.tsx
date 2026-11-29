@@ -1,7 +1,7 @@
 'use client';
 import { useState,type ReactNode } from 'react';
 import { ArrowLeft,ArrowRight,Flag,Gem,Pause,Play,Sparkles,Star,Timer,Trophy,Zap } from 'lucide-react';
-import { useGameStore,type GameInput } from '@/store/gameStore';
+import { useGameStore,type GameInput } from '@/src/store/gameStore';
 import { GameButton } from './GameButton';
 import { GlassPanel } from './GlassPanel';
 import { HudStat } from './HudStat';

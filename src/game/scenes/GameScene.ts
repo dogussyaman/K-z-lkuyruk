@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { PLATFORMER_STAGES,PLATFORMER_BALL_RADIUS,PLATFORMER_ACCELERATION,PLATFORMER_MAX_SPEED,PLATFORMER_JUMP_SPEED,type PlatformerStage } from '../data/platformer';
-import { playSound } from '@/lib/audio';
-import { useGameStore,type GameCommand,type GameInput } from '@/store/gameStore';
+import { PLATFORMER_STAGES,PLATFORMER_BALL_RADIUS,PLATFORMER_GRAVITY,PLATFORMER_ACCELERATION,PLATFORMER_MAX_SPEED,PLATFORMER_JUMP_SPEED,type PlatformerStage } from '../data/platformer';
+import { playSound } from '@/src/lib/audio';
+import { useGameStore,type GameCommand,type GameInput } from '@/src/store/gameStore';
 const SCALE=2,HEIGHT=520;
 
 export class GameScene extends Phaser.Scene{
- private stageIndex=0;private stage!:PlatformerStage;private platforms!:Phaser.Physics.Arcade.StaticGroup;private hazards!:Phaser.Physics.Arcade.StaticGroup;private gems!:Phaser.Physics.Arcade.StaticGroup;private player!:Phaser.Physics.Arcade.Sprite;
+ private stageIndex=0;private stage!:PlatformerStage;private platforms!:Phaser.Physics.Arcade.StaticGroup;private hazards!:Phaser.Physics.Arcade.StaticGroup;private gems!:Phaser.Physics.Arcade.StaticGroup;private player!:Phaser.Physics.Arcade.Sprite;private legs!:Phaser.GameObjects.Graphics;
  private controls:Record<GameInput,boolean>={left:false,right:false,jump:false};private jumpWasDown=false;private paused=false;private pausedAt=0;private lastHitAt=0;private finished=false;private deaths=0;private collected=0;private checkpoint=0;private startedAt=0;private lastHudAt=0;private cursors!:Phaser.Types.Input.Keyboard.CursorKeys;private keys!:Record<'A'|'D'|'W',Phaser.Input.Keyboard.Key>;
  constructor(){super('GameScene');}
  init(data:{stageIndex?:number}):void{this.stageIndex=data.stageIndex??0;}
@@ -42,12 +42,12 @@ export class GameScene extends Phaser.Scene{
   this.gems=this.physics.add.staticGroup();
   this.stage.gems.forEach((gem)=>{const item=this.add.circle(gem.x*SCALE,gem.y*SCALE,13,0xffcf48).setStrokeStyle(3,0xfff1a7);this.gems.add(item);const body=item.body as Phaser.Physics.Arcade.StaticBody;body.setCircle(13);body.updateFromGameObject();this.tweens.add({targets:item,y:item.y-8,yoyo:true,repeat:-1,duration:760});});
   this.add.rectangle(this.stage.finishX*SCALE,120,5,140,0xfff2d2);this.add.triangle(this.stage.finishX*SCALE+29,70,-1,-20,52,0,-1,20,0xffb52e);this.add.rectangle(this.stage.finishX*SCALE,190,54,14,0x4a2d66);
-  this.player=this.physics.add.sprite(this.stage.startX*SCALE,(this.stage.platforms[0].y-PLATFORMER_BALL_RADIUS)*SCALE,'kizilkuyruk-fox').setDepth(10);
+  this.player=this.physics.add.sprite(this.stage.startX*SCALE,(this.stage.platforms[0].y-PLATFORMER_BALL_RADIUS)*SCALE,'kizilkuyruk-fox').setDepth(10);this.legs=this.add.graphics().setDepth(9);
   const body=this.player.body as Phaser.Physics.Arcade.Body;body.setCircle(22,20,16);body.setMaxVelocity(PLATFORMER_MAX_SPEED*60*SCALE,1600);body.setAccelerationX(PLATFORMER_ACCELERATION*60*SCALE);body.setDragX(7800);body.setCollideWorldBounds(false);
   this.physics.add.collider(this.player,this.platforms);this.physics.add.overlap(this.player,this.hazards,()=>this.respawn());
-  this.physics.add.overlap(this.player,this.gems,(_player,gem)=>{const target=gem as Phaser.GameObjects.Arc;target.setVisible(false);target.disableBody(true,true);this.collected++;const store=useGameStore.getState();store.setSnapshot({gems:this.collected,score:store.score+10});playSound('gem');});
+  this.physics.add.overlap(this.player,this.gems,(_player,gem)=>{const target=gem as Phaser.GameObjects.Arc;this.gems.remove(target,true,true);this.collected++;const store=useGameStore.getState();store.setSnapshot({gems:this.collected,score:store.score+10});playSound('gem');});
   this.cameras.main.setBounds(0,0,this.stage.length*SCALE,HEIGHT+80);this.cameras.main.startFollow(this.player,true,.12,.12);this.cameras.main.setDeadzone(360,180);
-  useGameStore.getState().setSnapshot({round:this.stageIndex+1,time:0,gems:0,checkpoint:'BAŞLANGIÇ',isPaused:false,isFinished:false,lives:3,abilities:3});
+  useGameStore.getState().setSnapshot({round:this.stageIndex+1,score:0,time:0,gems:0,checkpoint:'BAŞLANGIÇ',isPaused:false,isFinished:false,lives:3,abilities:3});
  }
  private respawn():void{if(this.lastHitAt&&this.time.now-this.lastHitAt<650)return;this.lastHitAt=this.time.now;const body=this.player.body as Phaser.Physics.Arcade.Body;const support=[...this.stage.platforms].reverse().find((p)=>this.checkpoint>=p.x&&this.checkpoint<=p.x+p.width);const top=support?.y??this.stage.platforms[0].y;this.player.setPosition(this.checkpoint*SCALE,(top-PLATFORMER_BALL_RADIUS)*SCALE);body.setVelocity(0,0);body.setAccelerationX(0);this.deaths++;useGameStore.getState().setSnapshot({lives:Math.max(0,3-this.deaths)});playSound('hit');}
  update(time:number):void{
@@ -60,6 +60,6 @@ export class GameScene extends Phaser.Scene{
   if(checkpoint!==undefined){this.checkpoint=checkpoint;useGameStore.getState().setSnapshot({checkpoint:'KONTROL '+(this.stage.checkpoints.indexOf(checkpoint)+1)});playSound('gem');}
   if(this.player.x>=this.stage.finishX*SCALE-40){this.finished=true;useGameStore.getState().setSnapshot({isFinished:true,isPaused:false});}
   if(time-this.lastHudAt>100){this.lastHudAt=time;useGameStore.getState().setSnapshot({time:(time-this.startedAt)/1000,gems:this.collected});}
-  this.player.setAngle(Phaser.Math.Clamp(body.velocity.x/30,-10,10));
+  this.player.setAngle(Phaser.Math.Clamp(body.velocity.x/30,-10,10));\n  const run=Math.min(1,Math.abs(body.velocity.x)/180),swing=Math.sin(time/75)*run*10;this.legs.clear();if(run>.04){this.legs.lineStyle(6,0x7b2b35,1);this.legs.beginPath();this.legs.moveTo(this.player.x-7,this.player.y+18);this.legs.lineTo(this.player.x-7-swing,this.player.y+31);this.legs.moveTo(this.player.x+10,this.player.y+18);this.legs.lineTo(this.player.x+10+swing,this.player.y+31);this.legs.strokePath();}
  }
 }
