@@ -4,7 +4,6 @@ export function useCountdown(seconds: number, onExpire?: () => void) {
   const [remaining, setRemaining] = useState(seconds);
 
   useEffect(() => {
-    setRemaining(seconds);
     const start = Date.now();
     const interval = setInterval(() => {
       const left = Math.max(0, seconds - (Date.now() - start) / 1000);

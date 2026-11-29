@@ -60,6 +60,7 @@ export class GameScene extends Phaser.Scene{
   if(checkpoint!==undefined){this.checkpoint=checkpoint;useGameStore.getState().setSnapshot({checkpoint:'KONTROL '+(this.stage.checkpoints.indexOf(checkpoint)+1)});playSound('gem');}
   if(this.player.x>=this.stage.finishX*SCALE-40){this.finished=true;useGameStore.getState().setSnapshot({isFinished:true,isPaused:false});}
   if(time-this.lastHudAt>100){this.lastHudAt=time;useGameStore.getState().setSnapshot({time:(time-this.startedAt)/1000,gems:this.collected});}
-  this.player.setAngle(Phaser.Math.Clamp(body.velocity.x/30,-10,10));\n  const run=Math.min(1,Math.abs(body.velocity.x)/180),swing=Math.sin(time/75)*run*10;this.legs.clear();if(run>.04){this.legs.lineStyle(6,0x7b2b35,1);this.legs.beginPath();this.legs.moveTo(this.player.x-7,this.player.y+18);this.legs.lineTo(this.player.x-7-swing,this.player.y+31);this.legs.moveTo(this.player.x+10,this.player.y+18);this.legs.lineTo(this.player.x+10+swing,this.player.y+31);this.legs.strokePath();}
+  this.player.setAngle(Phaser.Math.Clamp(body.velocity.x/30,-10,10));
+  const run=Math.min(1,Math.abs(body.velocity.x)/180),swing=Math.sin(time/75)*run*10;this.legs.clear();if(run>.04){this.legs.lineStyle(6,0x7b2b35,1);this.legs.beginPath();this.legs.moveTo(this.player.x-7,this.player.y+18);this.legs.lineTo(this.player.x-7-swing,this.player.y+31);this.legs.moveTo(this.player.x+10,this.player.y+18);this.legs.lineTo(this.player.x+10+swing,this.player.y+31);this.legs.strokePath();}
  }
 }
