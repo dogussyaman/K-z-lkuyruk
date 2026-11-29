@@ -347,12 +347,13 @@ export default function KizilkureParkuruScreen() {
     : 0;
   const currentElapsed = (me?.totalElapsedMs ?? 0) + (!me?.finished ? stageElapsed : 0);
   const cameraX = Math.max(0, Math.min(stage.length - viewportWidth, pose.x - viewportWidth * 0.34));
+  const runCycle = Math.sin(now / 72) * Math.min(1, Math.abs(frame.current.vx) / 2);
   const backgroundDots = [120, 390, 690, 1010, 1325, 1535];
   const winner = state?.players.find(player => player.id === state.winnerId);
 
   return (
     <Screen edges={['top']}>
-      <LinearGradient pointerEvents="none" colors={['#171626', '#11141E', '#15121C']} style={StyleSheet.absoluteFill} />
+      <LinearGradient pointerEvents="none" colors={['#10082D', '#17104B', '#09071E']} style={StyleSheet.absoluteFill} />
       <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false}>
         <View style={s.top}>
           <Pressable onPress={() => void leave()} style={s.back} accessibilityRole="button" accessibilityLabel="Parkurdan çık"><ArrowLeft size={19} color="#F5E8E5" /></Pressable>
@@ -385,15 +386,27 @@ export default function KizilkureParkuruScreen() {
                     <SvgGradient id="platform" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={stage.highlight} /><Stop offset="0.22" stopColor={stage.ground} /><Stop offset="1" stopColor="#283344" /></SvgGradient>
                   </Defs>
                   <Rect x={cameraX} y="0" width={viewportWidth} height={COURSE_HEIGHT} fill="url(#sky)" />
-                  <Circle cx={cameraX + viewportWidth * 0.78} cy="43" r="24" fill="#FFF2AF" opacity="0.62" />
+                  <Circle cx={cameraX + viewportWidth * 0.78} cy="43" r="34" fill="#FFD98A" opacity="0.09" />
+                  <Circle cx={cameraX + viewportWidth * 0.78} cy="43" r="25" fill="#FFF0B8" opacity="0.88" />
+                  <Circle cx={cameraX + viewportWidth * 0.78 - 7} cy="36" r="5" fill="#FFFFFF" opacity="0.16" />
                   {backgroundDots.map((x, index) => <Circle key={`star-${x}`} cx={x} cy={45 + (index % 3) * 28} r={index % 2 ? 3 : 4} fill="#FFF6C9" opacity="0.76" />)}
-                  <Path d={`M ${cameraX - 30} 170 Q ${cameraX + viewportWidth * 0.22} 84 ${cameraX + viewportWidth * 0.47} 171 T ${cameraX + viewportWidth + 60} 150 L ${cameraX + viewportWidth + 60} 260 L ${cameraX - 30} 260 Z`} fill="#263651" opacity="0.34" />
-                  <Path d={`M ${cameraX - 30} 192 Q ${cameraX + viewportWidth * 0.2} 129 ${cameraX + viewportWidth * 0.43} 190 T ${cameraX + viewportWidth + 60} 177 L ${cameraX + viewportWidth + 60} 260 L ${cameraX - 30} 260 Z`} fill="#263B4A" opacity="0.38" />
+                  <Path d={`M ${cameraX - 30} 170 Q ${cameraX + viewportWidth * 0.22} 84 ${cameraX + viewportWidth * 0.47} 171 T ${cameraX + viewportWidth + 60} 150 L ${cameraX + viewportWidth + 60} 260 L ${cameraX - 30} 260 Z`} fill="#34206F" opacity="0.48" />
+                  <Path d={`M ${cameraX - 30} 192 Q ${cameraX + viewportWidth * 0.2} 129 ${cameraX + viewportWidth * 0.43} 190 T ${cameraX + viewportWidth + 60} 177 L ${cameraX + viewportWidth + 60} 260 L ${cameraX - 30} 260 Z`} fill="#47218C" opacity="0.46" />
+                  {Array.from({ length: 9 }, (_, index) => {
+                    const x = cameraX + index * (viewportWidth / 5) - 34;
+                    const y = 178 + (index % 3) * 15;
+                    const size = 18 + (index % 3) * 8;
+                    return <G key={`pine-${index}`} opacity={0.38 + (index % 2) * 0.12}>
+                      <Path d={`M ${x} ${y + size * 2.1} L ${x + size} ${y - size} L ${x + size * 2} ${y + size * 2.1} Z`} fill={index % 2 ? '#20134F' : '#25175D'} />
+                      <Rect x={x + size * 0.88} y={y + size * 1.55} width={size * 0.24} height={size * 0.9} fill="#211447" />
+                    </G>;
+                  })}
                   {stage.platforms.map((platform, index) => (
                     <G key={`platform-${index}`}>
-                      <Rect x={platform.x} y={platform.y} width={platform.width} height={platform.height} rx="11" fill="url(#platform)" stroke={stage.highlight} strokeOpacity="0.56" strokeWidth="2" />
-                      <Rect x={platform.x + 6} y={platform.y + 7} width={Math.max(0, platform.width - 12)} height="8" rx="4" fill={stage.highlight} opacity="0.7" />
-                      {Array.from({ length: Math.floor(platform.width / 58) }, (_, dot) => <Circle key={`stone-${index}-${dot}`} cx={platform.x + 28 + dot * 58} cy={platform.y + 37} r="3" fill="#D1E3C7" opacity="0.26" />)}
+                      <Rect x={platform.x} y={platform.y} width={platform.width} height={platform.height} rx="11" fill="url(#platform)" stroke="#9B62FF" strokeOpacity="0.72" strokeWidth="2" />
+                      <Rect x={platform.x + 3} y={platform.y - 5} width={Math.max(0, platform.width - 6)} height="12" rx="6" fill="#54D78C" stroke="#B5FFB7" strokeWidth="1.5" />
+                      <Rect x={platform.x + 7} y={platform.y + 10} width={Math.max(0, platform.width - 14)} height="5" rx="3" fill={stage.highlight} opacity="0.35" />
+                      {Array.from({ length: Math.floor(platform.width / 48) }, (_, dot) => <G key={`stone-${index}-${dot}`}><Circle cx={platform.x + 24 + dot * 48} cy={platform.y + 34} r="10" fill="#24164D" opacity="0.62" /><Circle cx={platform.x + 24 + dot * 48} cy={platform.y + 34} r="8" fill="#4C367B" opacity="0.52" /></G>)}
                     </G>
                   ))}
                   {stage.hazards.map((hazard, index) => {
@@ -419,14 +432,22 @@ export default function KizilkureParkuruScreen() {
                     <Path d={`M ${stage.finishX + 3} 51 h 24 v 19 h -24 Z M ${stage.finishX + 27} 70 h 24 v 19 h -24 Z`} fill="#FF665C" />
                     <SvgText x={stage.finishX + 8} y="108" fill="#FFF4D5" fontSize="11" fontWeight="900">FİNİŞ</SvgText>
                   </G>
-                  {me && !me.finished ? <G transform={`translate(${pose.x}, ${pose.y}) rotate(${pose.rotation})`}>
-                    <Ellipse cx="0" cy="17" rx="19" ry="5" fill="#12212B" opacity="0.28" />
-                    <Circle cx="0" cy="0" r={BALL} fill="url(#orb)" stroke="#FFCFAB" strokeWidth="2" />
-                    <Ellipse cx="-6" cy="-8" rx="7" ry="4" fill="#FFE3C8" opacity="0.58" />
-                    <Ellipse cx="-6" cy="2" rx="2.2" ry="4.1" fill="#22283A" />
-                    <Ellipse cx="6" cy="2" rx="2.2" ry="4.1" fill="#22283A" />
-                    <Path d="M -5 9 Q 0 13 6 8" fill="none" stroke="#8E293B" strokeWidth="1.8" strokeLinecap="round" />
-                    <Path d="M -2 -17 Q 3 -25 9 -18" fill="none" stroke="#FDBA7B" strokeWidth="2" strokeLinecap="round" />
+                  {me && !me.finished ? <G transform={`translate(${pose.x}, ${pose.y}) rotate(${Math.max(-12, Math.min(12, pose.rotation * 0.12))})`}>
+                    <Ellipse cx="0" cy="18" rx="27" ry="6" fill="#100D2D" opacity="0.42" />
+                    <Path d="M -15 2 C -42 -7 -43 -28 -26 -34 C -17 -38 -9 -30 -3 -23 C -13 -20 -15 -10 -8 -4 Z" fill="#F47A32" stroke="#FFD09A" strokeWidth="2" />
+                    <Path d="M -35 -30 C -23 -35 -15 -27 -12 -20 C -22 -19 -28 -15 -33 -10 C -39 -16 -42 -24 -35 -30 Z" fill="#FFF0D8" />
+                    <Ellipse cx="-1" cy="3" rx="22" ry="13" fill="#E95C2F" stroke="#FFB078" strokeWidth="1.5" />
+                    <Path d="M -12 9 L -18 19 L -10 19 L -4 9 M 8 9 L 14 19 L 22 18 L 17 7" fill="#B93F36" stroke="#FFB078" strokeWidth="1.4" strokeLinejoin="round" />
+                    <Path d="M 3 -15 L 7 -39 Q 16 -35 19 -19 Z" fill="#E95C2F" stroke="#FFD09A" strokeWidth="2" />
+                    <Path d="M 20 -15 L 31 -37 Q 39 -26 34 -10 Z" fill="#E95C2F" stroke="#FFD09A" strokeWidth="2" />
+                    <Path d="M 12 -17 L 13 -31 L 18 -19 Z M 27 -17 L 33 -29 L 31 -14 Z" fill="#F7A2A0" />
+                    <Path d="M 8 -16 C 11 -31 34 -31 42 -16 C 49 -3 37 7 22 5 C 10 4 3 -5 8 -16 Z" fill="#F47A32" stroke="#FFD09A" strokeWidth="1.7" />
+                    <Path d="M 23 -2 C 31 -9 43 -5 45 1 C 39 10 26 10 19 4 Z" fill="#FFF0D8" />
+                    <Ellipse cx="34" cy="-13" rx="2.6" ry="4" fill="#21172B" />
+                    <Circle cx="47" cy="0" r="3.1" fill="#2A1728" />
+                    <Path d="M 29 5 Q 35 10 40 5" fill="none" stroke="#8F2D35" strokeWidth="1.5" strokeLinecap="round" />
+                    <Path d={`M -9 11 L ${-16 - runCycle * 5} ${19 + runCycle * 3} L ${-8 - runCycle * 5} ${21 + runCycle * 3} L -2 12 Z`} fill="#7D2B3A" opacity="0.98" />
+                    <Path d={`M 12 10 L ${18 + runCycle * 5} ${19 - runCycle * 3} L ${26 + runCycle * 5} ${19 - runCycle * 3} L 20 9 Z`} fill="#7D2B3A" opacity="0.98" />
                   </G> : null}
                 </Svg>
               </View>
@@ -497,23 +518,23 @@ function HoldButton({ label, hint, onHold }: { label: string; hint: string; onHo
 const s = StyleSheet.create({
   page: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 42, gap: 14, maxWidth: 920, width: '100%', alignSelf: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  back: { width: 42, height: 42, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: '#242433', borderWidth: 1, borderColor: '#39384B' },
+  back: { width: 42, height: 42, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: '#24134F', borderWidth: 1, borderColor: '#7041C7' },
   kicker: { color: '#B2A9C8', fontSize: 9, fontWeight: '900', letterSpacing: 1.6 },
-  title: { color: '#FFF7F2', fontSize: 23, fontWeight: '900', marginTop: 2 },
-  stageBadge: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 13, backgroundColor: '#38252D', borderWidth: 1, borderColor: '#8C4550' },
-  stageBadgeText: { color: '#FFB8A8', fontSize: 10, fontWeight: '900', letterSpacing: 0.6 },
-  loading: { minHeight: 230, borderRadius: 23, alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: '#1B1B29' },
+  title: { color: '#FFF8FF', fontSize: 23, fontWeight: '900', marginTop: 2 },
+  stageBadge: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 13, backgroundColor: '#32175D', borderWidth: 1, borderColor: '#A45CFF' },
+  stageBadgeText: { color: '#FFD18A', fontSize: 10, fontWeight: '900', letterSpacing: 0.6 },
+  loading: { minHeight: 230, borderRadius: 23, alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: '#130D31' },
   muted: { color: '#C1BBCB', fontSize: 12, fontWeight: '700' },
   statsRow: { flexDirection: 'row', gap: 8 },
-  statCard: { flex: 1, minHeight: 69, borderRadius: 16, paddingHorizontal: 11, paddingVertical: 9, gap: 5, backgroundColor: '#201F2C', borderWidth: 1, borderColor: '#353445', justifyContent: 'center' },
+  statCard: { flex: 1, minHeight: 69, borderRadius: 16, paddingHorizontal: 11, paddingVertical: 9, gap: 5, backgroundColor: '#1B1240', borderWidth: 1, borderColor: '#493080', justifyContent: 'center' },
   statLabel: { color: '#A9A0B8', fontSize: 8, fontWeight: '900', letterSpacing: 0.7 },
   statValue: { color: '#FFF6EC', fontSize: 16, fontWeight: '900' },
   statValueSmall: { color: '#FFF0D4', fontSize: 11, fontWeight: '900' },
-  courseCard: { backgroundColor: '#1B1B29', borderWidth: 1, borderColor: '#383746', borderRadius: 23, padding: 11, gap: 9, overflow: 'hidden' },
+  courseCard: { backgroundColor: '#1B1B29', borderWidth: 1, borderColor: '#54329A', borderRadius: 23, padding: 11, gap: 9, overflow: 'hidden' },
   courseHeading: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 3, minHeight: 43 },
-  stageEyebrow: { color: '#FFB18E', fontSize: 9, fontWeight: '900', letterSpacing: 1 },
+  stageEyebrow: { color: '#FFC36B', fontSize: 9, fontWeight: '900', letterSpacing: 1 },
   stageSubtitle: { color: '#DDD4DE', fontSize: 10, marginTop: 3 },
-  stageClock: { color: '#FFF4D3', fontSize: 14, fontWeight: '900' },
+  stageClock: { color: '#FFE7A8', fontSize: 14, fontWeight: '900' },
   canvasWrap: { borderRadius: 15, overflow: 'hidden', borderWidth: 1, borderColor: '#FFFFFF42' },
   finishBanner: { minHeight: 160, alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: 16, padding: 15, backgroundColor: '#292536' },
   finishTitle: { color: '#FFF0C2', fontWeight: '900', fontSize: 17, textAlign: 'center' },
@@ -527,16 +548,16 @@ const s = StyleSheet.create({
   retryText: { color: '#211824', fontSize: 10, fontWeight: '900' },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   controlGroup: { flexDirection: 'row', gap: 9 },
-  directionButton: { width: 72, height: 67, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: '#262537', borderWidth: 1, borderColor: '#494558' },
+  directionButton: { width: 78, height: 72, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#24134F', borderWidth: 1, borderColor: '#7041C7' },
   directionPressed: { backgroundColor: '#454055', transform: [{ scale: 0.96 }] },
   directionGlyph: { color: '#FFF5F0', fontSize: 26, lineHeight: 30, fontWeight: '900' },
   directionHint: { color: '#B4AABD', fontSize: 8, fontWeight: '900', letterSpacing: 0.8 },
-  jumpButton: { flex: 1, maxWidth: 190, height: 67, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FF7565', borderWidth: 1, borderColor: '#FFB49A', shadowColor: '#FF5849', shadowOpacity: 0.27, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } },
-  jumpPressed: { backgroundColor: '#FFA080', transform: [{ scale: 0.97 }] },
+  jumpButton: { flex: 1, maxWidth: 220, height: 76, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFB52E', borderWidth: 2, borderColor: '#FFE7A2', shadowColor: '#FF8A24', shadowOpacity: 0.42, shadowRadius: 18, shadowOffset: { width: 0, height: 5 } },
+  jumpPressed: { backgroundColor: '#FFD36B', transform: [{ scale: 0.97 }] },
   jumpGlyph: { color: '#2B1D28', fontSize: 22, lineHeight: 25, fontWeight: '900' },
   jumpLabel: { color: '#2B1D28', fontSize: 10, fontWeight: '900', letterSpacing: 1 },
   hint: { color: '#91899F', textAlign: 'center', fontSize: 9, fontWeight: '700' },
-  ranking: { backgroundColor: '#1E1D2A', borderWidth: 1, borderColor: '#383746', borderRadius: 21, padding: 14, gap: 13 },
+  ranking: { backgroundColor: '#160D36', borderWidth: 1, borderColor: '#7041C7', borderRadius: 24, padding: 14, gap: 13 },
   rankingHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rankingTitle: { color: '#FFF6F0', fontSize: 15, fontWeight: '900' },
   rankingSubtitle: { color: '#A99FB4', fontSize: 9, marginTop: 2 },
