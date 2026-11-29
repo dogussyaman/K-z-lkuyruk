@@ -6,7 +6,7 @@ const SCALE=2,HEIGHT=520;
 
 export class GameScene extends Phaser.Scene{
  private stageIndex=0;private stage!:PlatformerStage;private platforms!:Phaser.Physics.Arcade.StaticGroup;private hazards!:Phaser.Physics.Arcade.StaticGroup;private gems!:Phaser.Physics.Arcade.StaticGroup;private player!:Phaser.Physics.Arcade.Sprite;
- private controls:Record<GameInput,boolean>={left:false,right:false,jump:false};private jumpWasDown=false;private paused=false;private finished=false;private deaths=0;private collected=0;private checkpoint=0;private startedAt=0;private lastHudAt=0;private cursors!:Phaser.Types.Input.Keyboard.CursorKeys;private keys!:Record<'A'|'D'|'W',Phaser.Input.Keyboard.Key>;
+ private controls:Record<GameInput,boolean>={left:false,right:false,jump:false};private jumpWasDown=false;private paused=false;private pausedAt=0;private lastHitAt=0;private finished=false;private deaths=0;private collected=0;private checkpoint=0;private startedAt=0;private lastHudAt=0;private cursors!:Phaser.Types.Input.Keyboard.CursorKeys;private keys!:Record<'A'|'D'|'W',Phaser.Input.Keyboard.Key>;
  constructor(){super('GameScene');}
  init(data:{stageIndex?:number}):void{this.stageIndex=data.stageIndex??0;}
  create():void{
@@ -21,7 +21,7 @@ export class GameScene extends Phaser.Scene{
   if(command==='NEXT_STAGE')this.scene.restart({stageIndex:(this.stageIndex+1)%PLATFORMER_STAGES.length});
   if(command==='RESTART')this.scene.restart({stageIndex:this.stageIndex});
  }
- private setPaused(value:boolean):void{this.paused=value;if(value)this.physics.world.pause();else this.physics.world.resume();useGameStore.getState().setSnapshot({isPaused:value});}
+ private setPaused(value:boolean):void{if(value===this.paused)return;if(value){this.pausedAt=this.time.now;this.physics.world.pause();}else{if(this.pausedAt)this.startedAt+=this.time.now-this.pausedAt;this.pausedAt=0;this.physics.world.resume();}this.paused=value;useGameStore.getState().setSnapshot({isPaused:value});}
  private createFoxTexture():void{
   if(this.textures.exists('kizilkuyruk-fox'))return;const g=this.make.graphics({x:0,y:0});
   g.fillStyle(0x7b2b35);g.fillEllipse(22,48,39,22);g.fillStyle(0xf47732);g.fillEllipse(25,39,36,23);g.fillStyle(0xffe8ce);g.fillEllipse(13,31,20,15);
@@ -49,7 +49,7 @@ export class GameScene extends Phaser.Scene{
   this.cameras.main.setBounds(0,0,this.stage.length*SCALE,HEIGHT+80);this.cameras.main.startFollow(this.player,true,.12,.12);this.cameras.main.setDeadzone(360,180);
   useGameStore.getState().setSnapshot({round:this.stageIndex+1,time:0,gems:0,checkpoint:'BAŞLANGIÇ',isPaused:false,isFinished:false,lives:3,abilities:3});
  }
- private respawn():void{const body=this.player.body as Phaser.Physics.Arcade.Body;const support=[...this.stage.platforms].reverse().find((p)=>this.checkpoint>=p.x&&this.checkpoint<=p.x+p.width);const top=support?.y??this.stage.platforms[0].y;this.player.setPosition(this.checkpoint*SCALE,(top-PLATFORMER_BALL_RADIUS)*SCALE);body.setVelocity(0,0);body.setAccelerationX(0);this.deaths++;useGameStore.getState().setSnapshot({lives:Math.max(0,3-this.deaths)});playSound('hit');}
+ private respawn():void{if(this.lastHitAt&&this.time.now-this.lastHitAt<650)return;this.lastHitAt=this.time.now;const body=this.player.body as Phaser.Physics.Arcade.Body;const support=[...this.stage.platforms].reverse().find((p)=>this.checkpoint>=p.x&&this.checkpoint<=p.x+p.width);const top=support?.y??this.stage.platforms[0].y;this.player.setPosition(this.checkpoint*SCALE,(top-PLATFORMER_BALL_RADIUS)*SCALE);body.setVelocity(0,0);body.setAccelerationX(0);this.deaths++;useGameStore.getState().setSnapshot({lives:Math.max(0,3-this.deaths)});playSound('hit');}
  update(time:number):void{
   if(!this.player?.body||this.paused||this.finished)return;const body=this.player.body as Phaser.Physics.Arcade.Body;
   const left=this.cursors.left.isDown||this.keys.A.isDown||this.controls.left,right=this.cursors.right.isDown||this.keys.D.isDown||this.controls.right;
