@@ -26,3 +26,7 @@
 - Supabase üretim veritabanında SQL veya migration çalıştırılmaz.
 - service_role anahtarı istemciye eklenmez.
 - Expo dosyaları yeni sürümün doğrulanmasından önce silinmez.
+
+## Lockfile
+
+The CI workflow resolves and commits `package-lock.json` after dependency changes so clean installs remain reproducible.
