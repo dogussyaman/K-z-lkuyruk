@@ -32,6 +32,13 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Upload resolved npm lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: nextjs-package-lock
+          path: package-lock.json
+          retention-days: 1
+
       - name: Run automated tests
         run: npm test
 
