@@ -8,8 +8,8 @@ const lockMigration = readFileSync(resolve(process.cwd(), 'supabase/migrations/2
 const client = readFileSync(resolve(process.cwd(), 'features/arcade/client.ts'), 'utf8');
 const drawingHook = readFileSync(resolve(process.cwd(), 'features/arcade/useTeamDrawing.ts'), 'utf8');
 const drawingSync = readFileSync(resolve(process.cwd(), 'features/arcade/drawingSync.ts'), 'utf8');
-const webScreen = readFileSync(resolve(process.cwd(), 'app/arcade-game.web.tsx'), 'utf8');
-const nativeScreen = readFileSync(resolve(process.cwd(), 'app/arcade-game.tsx'), 'utf8');
+const webScreen = readFileSync(resolve(process.cwd(), 'legacy-expo-app/arcade-game.web.tsx'), 'utf8');
+const nativeScreen = readFileSync(resolve(process.cwd(), 'legacy-expo-app/arcade-game.tsx'), 'utf8');
 
 describe('fox-team drawing game', () => {
   it('randomly assigns balanced teams and requires four to eight even-numbered players', () => {

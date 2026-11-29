@@ -13,7 +13,7 @@ const forestSql = readFileSync(resolve(process.cwd(), 'supabase/migrations/20261
 const partySql = readFileSync(resolve(process.cwd(), 'supabase/migrations/20261029074751_distinct_party_games.sql'), 'utf8');
 const newerModesSql = readFileSync(resolve(process.cwd(), 'supabase/migrations/20261116000001_game_modes_suspicious_and_blitz.sql'), 'utf8');
 const teamBattleSql = readFileSync(resolve(process.cwd(), 'supabase/migrations/20261117000001_team_battle_foundation.sql'), 'utf8');
-const lobbySource = readFileSync(resolve(process.cwd(), 'app/lobby.tsx'), 'utf8');
+const lobbySource = readFileSync(resolve(process.cwd(), 'legacy-expo-app/lobby.tsx'), 'utf8');
 
 const modeIds = [
   'classic', 'survival', 'suspicious', 'blitz', 'team_battle',

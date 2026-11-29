@@ -347,7 +347,7 @@ export default function KizilkureParkuruScreen() {
     : 0;
   const currentElapsed = (me?.totalElapsedMs ?? 0) + (!me?.finished ? stageElapsed : 0);
   const cameraX = Math.max(0, Math.min(stage.length - viewportWidth, pose.x - viewportWidth * 0.34));
-  const runCycle = Math.sin(now / 72) * Math.min(1, Math.abs(frame.current.vx) / 2);
+  const runCycle = Math.sin(now / 72);
   const backgroundDots = [120, 390, 690, 1010, 1325, 1535];
   const winner = state?.players.find(player => player.id === state.winnerId);
 

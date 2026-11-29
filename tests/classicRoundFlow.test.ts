@@ -17,7 +17,7 @@ describe('classic bluff: saved abilities, ready and awards', () => {
     assert.equal(initial?.players[room.playerId].credits, MATCH_STARTING_CREDITS);
     assert.equal(initial?.phase, 'ability_select');
 
-    const screen = readFileSync(new URL('../app/ability-select.tsx', import.meta.url), 'utf8');
+    const screen = readFileSync(new URL('../legacy-expo-app/ability-select.tsx', import.meta.url), 'utf8');
     assert.ok(!screen.includes('setTargetId(defaultTargetId)'));
     assert.match(screen, /setTargetId\(null\).*Never preselect/s);
     assert.match(screen, /Krediyi Sakla/);
