@@ -5,7 +5,7 @@
 
 ## Current result
 
-The production database records 31 migrations. Their repository filenames now use the same version IDs as the Supabase migration history.
+The production database records 32 migrations. Exact version comparison still finds 34 repository files absent from production history and four production versions without a same-version repository file; see the reconciliation snapshot below.
 
 The following new migrations were applied to production and recorded:
 
@@ -29,10 +29,32 @@ The first two historical migrations, `20261025211337` and `20261025211633`, were
 - Ran the player-reporting SQL smoke test with synthetic Auth users and rolled
   back the test transaction.
 
+## Production grant fix — 2026-11-29
+
+Applied and recorded migration `20261129101604_grant_authenticated_create_room_rpcs`.
+It grants `EXECUTE` to `authenticated` for these room-creation RPCs and
+revokes it from `PUBLIC`, `anon`, and the previous explicit
+`authenticated` ACL before granting the intended role:
+
+- `create_parkur_room_secure`
+- `create_kivilcim_room_secure`
+- `create_kizilkure_room_secure`
+
+Before the fix, all three were executable only by `postgres` and
+`service_role`, so signed-in clients could not create rooms for those modes.
+Each function is `SECURITY DEFINER`, checks `auth.uid()`, and validates the
+requested game mode. After the fix, verification confirmed
+`authenticated=true`, `anon=false`, and `PUBLIC=false` for all three.
+The related start/state/action RPCs were also checked and already had the
+expected authenticated-only execution grants.
+
+The matching migration file is
+`supabase/migrations/20261129101604_grant_authenticated_create_room_rpcs.sql`.
+
 ## Repository and production history reconciliation — snapshot 2026-11-29
 
-The repository contains 61 SQL migration files. The production migration history
-contains 31 versions. Comparing the exact 14-digit version prefixes gives:
+The repository contains 62 SQL migration files. The production migration history
+contains 32 versions. Comparing the exact 14-digit version prefixes gives:
 
 - 34 repository files whose version IDs are not present in production history.
 - 4 production history versions without a repository file carrying the same

@@ -114,8 +114,8 @@ remain external release steps.
   disposable account remains required.
 - A published privacy policy, terms and a monitored support contact are still
   required before store submission.
-- The production database currently records 31 migration versions. The repository
-  contains 61 SQL migration files: 34 file versions are not recorded under the
+- The production database currently records 32 migration versions. The repository
+  contains 62 SQL migration files: 34 file versions are not recorded under the
   same version ID, and four recorded versions have no same-version repository
   file. Some changes may have been applied manually. Reconcile every file against
   the live schema before any `supabase db push` or migration replay; see
