@@ -5,7 +5,7 @@
 
 ## Current result
 
-The production database records 31 migrations. Their repository filenames now use the same version IDs as the Supabase migration history.
+The production database records 32 migrations. Exact version comparison still finds 34 repository files absent from production history and four production versions without a same-version repository file; see the reconciliation snapshot below.
 
 The following new migrations were applied to production and recorded:
 
