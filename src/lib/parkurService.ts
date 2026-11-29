@@ -1,6 +1,0 @@
-'use client';
-import {getSupabaseClient} from './supabase';
-export type ParkurState={mode:'kizilkure_parkuru';phase:'lobby'|'race'|'finished';stageCount:number;isHost:boolean;deadline:string|null;winnerId:string|null;players:Array<{id:string;name:string;avatarKey:string;isBot:boolean;stage:number;stageStartedAt:string;stageTimes:number[];totalElapsedMs:number;deaths:number;finished:boolean;botReadyAt?:string|null}>;me:ParkurState['players'][number]|null};
-// Mevcut güvenli RPC'lere bağlanır; veritabanı şemasını değiştirmez.
-export async function getParkurState(roomCode:string):Promise<ParkurState>{const sb=getSupabaseClient();if(!sb)throw new Error('Supabase yapılandırılmamış.');const {data,error}=await sb.rpc('kizilkure_state_secure',{p_room_code:roomCode});if(error)throw new Error(error.message);if(!data)throw new Error('Parkur durumu bulunamadı.');return data as ParkurState;}
-export async function finishParkurStage(roomCode:string,stage:number,deaths:number,gems:number):Promise<void>{const sb=getSupabaseClient();if(!sb)throw new Error('Supabase yapılandırılmamış.');const {error}=await sb.rpc('kizilkure_finish_stage_secure',{p_room_code:roomCode,p_stage:stage,p_deaths:deaths,p_gems:gems});if(error)throw new Error(error.message);}
