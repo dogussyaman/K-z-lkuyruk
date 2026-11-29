@@ -136,9 +136,9 @@ export default function KizilkureParkuruScreen() {
   // A server stage transition intentionally resets local physics and HUD state once.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    if (!me || priorStage.current === me.stage) return;
-    priorStage.current = me.stage;
-    const nextStage = PLATFORMER_STAGES[me.stage - 1];
+    if (activeStage == null || priorStage.current === activeStage) return;
+    priorStage.current = activeStage;
+    const nextStage = PLATFORMER_STAGES[activeStage - 1];
     if (!nextStage) return;
     finishing.current = false;
     setStageSubmitting(false);
@@ -158,7 +158,7 @@ export default function KizilkureParkuruScreen() {
     };
     setPose({ x: nextStage.startX, y: (nextStage.platforms[0]?.y ?? 204) - BALL, rotation: 0 });
     void soundService.play('true', 0.28);
-  }, [me?.stage]);
+  }, [activeStage]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const finishStage = useCallback(async (stageToFinish: number) => {
