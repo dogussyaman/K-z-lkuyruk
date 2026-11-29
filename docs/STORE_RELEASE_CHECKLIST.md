@@ -99,6 +99,12 @@ remain external release steps.
 
 ## Current known gaps
 
+- Production question-bank snapshot (2026-11-29): Coğrafya, Tarih, Film ve Dizi,
+  Genel Kültür, Hayvanlar Âlemi and Osmanlı Dönemi each have 400 approved active
+  questions; Moda ve Stil, Müzik and Yemek ve Lezzet have only 5 each. Expand and
+  review the three small pools before relying on them for repeated matches.
+  Keep new imports in draft until fact-checked; do not auto-approve generated
+  trivia.
 - EAS profiles are defined in `eas.json`, but the project still needs an EAS
   project ID/owner and production environment configuration.
 - Native build numbers are initialized at 1 and configured for remote
