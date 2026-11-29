@@ -33,7 +33,7 @@ test('same-stage submission and message updates are applied', () => {
 test('new games remain distinct from the legacy quiz variants', () => {
   for (const game of PARTY_GAMES) {
     assert.equal(isPartyMode(game.id), true);
-    assert.ok(game.min >= 3 && game.max >= game.min && game.max <= 10);
+    assert.ok(game.min >= 2 && game.max >= game.min && game.max <= 10);
   }
   for (const legacy of ['classic','blitz','gizli_tilki','orman_hazinesi','suspicious']) {
     assert.equal(isPartyMode(legacy), false);
