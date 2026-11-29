@@ -104,7 +104,7 @@ export function Button({
       hitSlop={6}
       onPress={handlePress}
       disabled={disabled || loading}
-      style={(state) => {}
+      style={(state) => {
         // React Native's shared PressableStateCallbackType exposes `pressed`;
         // React Native Web may additionally supply `hovered` at runtime.
         const hovered = 'hovered' in state && state.hovered === true;
