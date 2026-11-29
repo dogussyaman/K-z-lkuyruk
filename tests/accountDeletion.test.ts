@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 
 const deletionSql = readFileSync(new URL('../supabase/migrations/20261103121209_account_deletion.sql', import.meta.url), 'utf8');
 const edgeFunction = readFileSync(new URL('../supabase/functions/delete-account/index.ts', import.meta.url), 'utf8');
-const deletionScreen = readFileSync(new URL('../app/account-deletion.tsx', import.meta.url), 'utf8');
-const profileScreen = readFileSync(new URL('../app/(tabs)/profil.tsx', import.meta.url), 'utf8');
+const deletionScreen = readFileSync(new URL('../legacy-expo-app/account-deletion.tsx', import.meta.url), 'utf8');
+const profileScreen = readFileSync(new URL('../legacy-expo-app/(tabs)/profil.tsx', import.meta.url), 'utf8');
 const supabaseConfig = readFileSync(new URL('../supabase/config.toml', import.meta.url), 'utf8');
 
 describe('account deletion release safeguards', () => {

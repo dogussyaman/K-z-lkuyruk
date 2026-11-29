@@ -12,7 +12,7 @@ test('Next.js parkuru mevcut etapları ve hareket sabitlerini korur', () => {
 test('Phaser istemci tarafında yüklenir ve Expo geçiş doğrulanana kadar korunur', () => {
   const route = read('../src/app/game/kizilkure-parkuru/page.tsx');
   const pkg = JSON.parse(read('../package.json')) as { dependencies: Record<string, string> };
-  assert.match(route, /ssr: false/);
+  assert.match(route, /ssr\s*:\s*false/);
   assert.ok(pkg.dependencies.expo);
   assert.ok(pkg.dependencies.phaser);
   assert.ok(pkg.dependencies.next);

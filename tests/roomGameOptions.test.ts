@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { ARCADE_GAME_IDS } from '../features/arcade/catalog';
 import { CLASSIC_VARIANTS, FEATURED_GAMES, GAME_MODES } from '../features/game/modes';
 
-const source = readFileSync(resolve(process.cwd(), 'app/game-modes.tsx'), 'utf8');
+const source = readFileSync(resolve(process.cwd(), 'legacy-expo-app/game-modes.tsx'), 'utf8');
 
 test('game catalog exposes all eight playable featured games as illustrated cards', () => {
   assert.deepEqual(ARCADE_GAME_IDS, [

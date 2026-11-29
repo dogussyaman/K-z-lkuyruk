@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 const migration = readFileSync(new URL('../supabase/migrations/20261103122647_player_reporting.sql', import.meta.url), 'utf8');
-const reportScreen = readFileSync(new URL('../app/report-player.tsx', import.meta.url), 'utf8');
-const resultScreen = readFileSync(new URL('../app/result.tsx', import.meta.url), 'utf8');
+const reportScreen = readFileSync(new URL('../legacy-expo-app/report-player.tsx', import.meta.url), 'utf8');
+const resultScreen = readFileSync(new URL('../legacy-expo-app/result.tsx', import.meta.url), 'utf8');
 const revealScreen = readFileSync(new URL('../components/game/RoundChoiceReveal.tsx', import.meta.url), 'utf8');
 const adapter = readFileSync(new URL('../services/supabaseAdapter.ts', import.meta.url), 'utf8');
 
