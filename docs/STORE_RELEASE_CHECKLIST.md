@@ -99,6 +99,12 @@ remain external release steps.
 
 ## Current known gaps
 
+- Production question-bank snapshot (2026-11-29): Coğrafya, Tarih, Film ve Dizi,
+  Genel Kültür, Hayvanlar Âlemi and Osmanlı Dönemi each have 400 approved active
+  questions; Moda ve Stil, Müzik and Yemek ve Lezzet have only 5 each. Expand and
+  review the three small pools before relying on them for repeated matches.
+  Keep new imports in draft until fact-checked; do not auto-approve generated
+  trivia.
 - EAS profiles are defined in `eas.json`, but the project still needs an EAS
   project ID/owner and production environment configuration.
 - Native build numbers are initialized at 1 and configured for remote
@@ -108,9 +114,11 @@ remain external release steps.
   disposable account remains required.
 - A published privacy policy, terms and a monitored support contact are still
   required before store submission.
-- The 20 migration versions recorded in production now have matching repository
-  filenames. Another 29 SQL files remain unrecorded; they may include changes
-  applied manually. Reconcile each against the live schema before any
-  `supabase db push` or migration replay.
+- The production database currently records 31 migration versions. The repository
+  contains 61 SQL migration files: 34 file versions are not recorded under the
+  same version ID, and four recorded versions have no same-version repository
+  file. Some changes may have been applied manually. Reconcile every file against
+  the live schema before any `supabase db push` or migration replay; see
+  `docs/SUPABASE_MIGRATION_AUDIT.md` for the 2026-11-29 snapshot.
 - CI now includes lint, web export and Expo Doctor; resolve every failing check
   before treating the branch as release-ready.

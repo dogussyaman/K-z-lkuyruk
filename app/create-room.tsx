@@ -35,7 +35,6 @@ import { categoryOptionImages } from '@/assets/categories/options';
 import { QUESTIONS } from '@/features/game/questions';
 import type { GameMode } from '@/types/game';
 import { BLITZ_ROUND_SECONDS } from '@/features/game/modes';
-import { gameModeImages } from '@/assets/game-modes';
 
 const ROUND_OPTIONS = [3, 5, 7, 10];
 const TIME_OPTIONS = [10, 15, 20, 30];

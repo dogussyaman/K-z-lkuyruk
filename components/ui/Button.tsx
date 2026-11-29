@@ -98,6 +98,10 @@ export function Button({
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled || !!loading, busy: !!loading }}
+      hitSlop={6}
       onPress={handlePress}
       disabled={disabled || loading}
       style={(state) => {
@@ -114,8 +118,7 @@ export function Button({
             borderColor: hovered && variant === 'secondary' ? themeColors.purple : v.border,
             borderBottomColor: v.bottomBorder,
             borderBottomWidth: disabled ? 1 : 2,
-            transform: [{ translateY: pressed ? 1 : 0 }, { scale: pressed ? 0.985 : 1 }],
-            opacity: disabled ? 0.45 : pressed ? 0.92 : hovered ? 0.98 : 1,
+            opacity: disabled ? 0.45 : pressed ? 0.86 : hovered ? 0.98 : 1,
           },
           fullWidth && { width: '100%' },
           style,

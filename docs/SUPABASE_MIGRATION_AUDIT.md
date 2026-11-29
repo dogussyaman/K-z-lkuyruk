@@ -1,11 +1,11 @@
 # Supabase migration history audit
 
-**Checked:** 2026-11-03  
+**Checked:** 2026-11-29  
 **Project:** `sjryoojjaqrhvligjqjs`
 
 ## Current result
 
-The production database records 20 migrations. Their repository filenames now use the same version IDs as the Supabase migration history.
+The production database records 31 migrations. Their repository filenames now use the same version IDs as the Supabase migration history.
 
 The following new migrations were applied to production and recorded:
 
@@ -29,9 +29,20 @@ The first two historical migrations, `20261025211337` and `20261025211633`, were
 - Ran the player-reporting SQL smoke test with synthetic Auth users and rolled
   back the test transaction.
 
-## Unrecorded repository migrations — do not auto-apply
+## Repository and production history reconciliation — snapshot 2026-11-29
 
-There are 29 additional SQL files in the repository that do not have matching rows in the production migration history:
+The repository contains 61 SQL migration files. The production migration history
+contains 31 versions. Comparing the exact 14-digit version prefixes gives:
+
+- 34 repository files whose version IDs are not present in production history.
+- 4 production history versions without a repository file carrying the same
+  version ID.
+- Similar migration names do not prove that two differently versioned files
+  contain identical SQL. Their contents and resulting live schema must be
+  compared before deciding whether to rename, archive, apply, or mark as
+  reconciled.
+
+### Repository files without matching production history versions
 
 ```
 20261019000001_zartix_schema.sql
@@ -52,6 +63,8 @@ There are 29 additional SQL files in the repository that do not have matching ro
 20261103000001_room_pause_controls.sql
 20261104000001_room_join_preflight.sql
 20261105000001_room_invite_tokens.sql
+20261105185054_drawing_team_rounds.sql
+20261105190456_drawing_consistent_lock_order.sql
 20261106000001_open_rooms_and_host_kick.sql
 20261107000001_server_clock_sync.sql
 20261108000001_round_reveal_attribution.sql
@@ -63,11 +76,29 @@ There are 29 additional SQL files in the repository that do not have matching ro
 20261114000001_restore_fake_answer_room_lock.sql
 20261116000001_game_modes_suspicious_and_blitz.sql
 20261117000001_team_battle_foundation.sql
+20261117000002_bot_support_orman_hazinesi.sql
+20261118000001_drawing_submit_and_single_guess.sql
+20261119000002_classic_round_readiness_and_awards.sql
 ```
 
-Some of these features are present in the live schema and the multiplayer smoke suite passes, which suggests that parts of this set were applied manually or through a different migration history. That does **not** prove every statement in every file is already applied.
+### Production history versions without a same-version repository file
 
-**Do not run `supabase db push`, `supabase migration up`, or `db reset` against production until each of these 29 files has been compared with the live schema and either safely applied or reconciled as already applied.** Applying them blindly could duplicate columns, constraints, triggers, or functions.
+| Recorded version | Recorded name |
+|---|---|
+| `20261105190116` | `drawing_team_rounds` |
+| `20261105190517` | `drawing_consistent_lock_order` |
+| `20261106044121` | `drawing_single_guess` |
+| `20261113063539` | `classic_round_readiness_and_awards` |
+
+Some differently versioned repository files have similar names, but equivalence
+has not been established from migration history alone. Do not change migration
+history or replay any of these files solely on the basis of matching names.
+
+**Production safety:** Do not run `supabase db push`, `supabase migration up`,
+`supabase db reset`, or the combined `supabase/schema.sql` against the
+populated production project until every file has been compared with the live
+schema and the recorded history has been reconciled. Blind replay can duplicate
+columns, constraints, triggers, indexes, policies, or functions.
 
 ## Remaining account-deletion verification
 

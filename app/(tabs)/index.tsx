@@ -3,8 +3,6 @@ import type { ThemeColors } from '@/theme/ThemeProvider';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import {
-  Image,
-  ImageBackground,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,11 +10,9 @@ import {
   View,
   Modal,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   Plus,
   LogIn,
-  Sparkles,
   Zap,
   Gamepad2,
   ChevronRight,
@@ -25,15 +21,12 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react-native';
-import { Screen, Button, Card, Badge, Avatar, MascotFloat, PulseView } from '@/components/ui';
+import { Screen, Button, Card, Badge, Avatar } from '@/components/ui';
 import { colors, spacing, typography, radii, shadows } from '@/theme';
 import { useGameStore } from '@/store/gameStore';
 import { getRoomRecoveryRoute } from '@/services/roomRecovery';
 import { useHaptics } from '@/hooks/useHaptics';
 import { CATEGORY_OPTIONS } from '@/features/game/categories';
-import { mascotImages } from '@/assets/illustrations';
-import { soundService } from '@/services/soundService';
-import { categoryOptionImages } from '@/assets/categories/options';
 
 const QUICK_SCORING_RULES = [
   {
@@ -189,302 +182,228 @@ export default function HomeScreen() {
       ) : null}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 36, gap: 18 }}
       >
-        {/* Top bar with Kızılkuyruk branding and player avatar */}
-        <View style={styles.topBar}>
-          <View style={styles.brandRow}>
-            <View style={styles.logoPill}>
-              <Image
-                source={require('@/assets/illustrations/kızılkuyruk.png')}
-                resizeMode="contain"
-                accessibilityLabel="Kızılkuyruk"
-                style={styles.logoImage}
-              />
-            </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ gap: 2 }}>
+            <Text style={{ color: colors.orange, fontFamily: 'Poppins-Bold', fontSize: 12, letterSpacing: 1.2 }}>
+              KIZILKUYRUK
+            </Text>
+            <Text style={{ color: colors.textPrimary, fontFamily: 'Poppins-SemiBold', fontSize: 18 }}>
+              Merhaba, {currentPlayer?.name ?? 'Oyuncu'}
+            </Text>
           </View>
-
           <Pressable
-            style={styles.profileBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Profilini aç"
+            accessibilityHint="Profil ve hesap ayarlarını görüntüler"
             onPress={() => router.push('/(tabs)/profil')}
+            hitSlop={8}
+            style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
           >
             <Avatar
               avatarKey={currentPlayer?.avatarUrl ?? currentPlayer?.avatarKey ?? 'fox'}
               userId={currentPlayer?.id}
-              size={38}
+              size={42}
               ring
             />
           </Pressable>
         </View>
 
-        {/* Hero Area: Asymmetric Card with 3D Fox Mascot */}
-        <View style={styles.heroContainer}>
-          <LinearGradient
-            colors={[colors.bgSurfaceAlt, colors.bgCard]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.heroCard}
-          >
-            {/* Diagonal Accent Stripe */}
-            <View style={styles.heroDiagonalStripe} />
-
-            <View style={styles.heroContentRow}>
-              {/* Left Column: Text & Micro Copy */}
-              <View style={styles.heroLeftCol}>
-                <View style={styles.kickerPill}>
-                  <Flame color={colors.orange} size={14} />
-                  <Text style={styles.kickerText}>KIZILKUYRUK</Text>
-                </View>
-                <Text style={styles.heroTitle}>
-                  Blöfünü Yap,{'\n'}
-                  <Text style={{ color: colors.orange }}>Tuzağa Düşür!</Text>
-                </Text>
-                <Text style={styles.heroSubtitle}>
-                  Sahte cevaplar yaz, rakiplerini kandır ve gerçek cevabı bul!
-                </Text>
-              </View>
-
-              {/* Right Column: 3D Mascot Illustration */}
-              <View style={styles.mascotWrap}>
-                <Image
-                  source={mascotImages.hero}
-                  style={styles.mascotImage}
-                  resizeMode="contain"
-                />
-              </View>
-            </View>
-
-            {/* CTAs */}
-            <View style={styles.ctaRow}>
-              <Button
-                label="Oda Oluştur"
-                onPress={goCreate}
-                variant="orange"
-                size="md"
-                icon={<Plus color="#FFF" size={20} strokeWidth={2.5} />}
-                style={styles.primaryCta}
-              />
-              <Button
-                label="Odaya Katıl"
-                onPress={goJoin}
-                variant="secondary"
-                size="md"
-                icon={<LogIn color={colors.textPrimary} size={18} />}
-                style={styles.secondaryCta}
-              />
-            </View>
-          </LinearGradient>
+        <View style={{
+          backgroundColor: colors.bgCard,
+          borderColor: colors.border,
+          borderWidth: 1,
+          borderRadius: 22,
+          padding: 20,
+          gap: 12,
+        }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+            <Flame color={colors.orange} size={17} />
+            <Text style={{ color: colors.orange, fontFamily: 'Poppins-Bold', fontSize: 11, letterSpacing: 0.8 }}>
+              ARKADAŞLARINLA OYNA
+            </Text>
+          </View>
+          <Text style={{ color: colors.textPrimary, fontFamily: 'Poppins-Bold', fontSize: 26, lineHeight: 34 }}>
+            Blöf yap. Tuzak kur. Kazan.
+          </Text>
+          <Text style={{ color: colors.textSecondary, fontFamily: 'Poppins-Regular', fontSize: 14, lineHeight: 21 }}>
+            Sorulara cevap ver, inandırıcı tuzaklar hazırla ve arkadaşlarının aklını karıştır.
+          </Text>
+          <View style={{ gap: 10, marginTop: 4 }}>
+            <Button
+              label="Oda Oluştur"
+              onPress={goCreate}
+              variant="orange"
+              size="lg"
+              fullWidth
+              icon={<Plus color="#FFFFFF" size={19} />}
+            />
+            <Button
+              label="Odaya Katıl"
+              onPress={goJoin}
+              variant="secondary"
+              size="lg"
+              fullWidth
+              icon={<LogIn color={colors.textPrimary} size={18} />}
+            />
+          </View>
         </View>
 
-        {/* Featured game modes entry point */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Orman Hazinesi, Gizli Tilki ve tüm oyun modlarını keşfet"
+          accessibilityLabel="Tüm oyun modlarını keşfet"
+          accessibilityHint="Klasik Blöf dışındaki oyunları ve kurallarını açar"
           onPress={() => router.push('/game-modes')}
-          style={({ pressed }) => [styles.modeSpotlight, pressed && styles.modeSpotlightPressed]}
+          style={({ pressed }) => ({
+            minHeight: 82,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 13,
+            padding: 16,
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: colors.bgSurfaceAlt,
+            opacity: pressed ? 0.88 : 1,
+          })}
         >
-          <LinearGradient
-            colors={[colors.bgSurfaceAlt, colors.bgCardAlt, colors.bgCard]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={styles.modeSpotlightIcon}>
+          <View style={{
+            width: 46, height: 46, borderRadius: 14,
+            backgroundColor: colors.orangeSurface,
+            alignItems: 'center', justifyContent: 'center',
+          }}>
             <Gamepad2 color={colors.orange} size={23} />
           </View>
-          <View style={styles.modeSpotlightCopy}>
-            <Text style={styles.modeSpotlightKicker}>YENİ OYUN TARZLARI</Text>
-            <Text style={styles.modeSpotlightTitle}>Aynı ekip, başka oyun</Text>
-            <Text style={styles.modeSpotlightText}>Soygun planla, gizli tilkiyi bul, birlikte kilitleri aç veya Gece Pazarı’nda pazarlık yap. Herkes kendi cihazında.</Text>
-            <View style={styles.modeSpotlightLink}><Text style={styles.modeSpotlightLinkText}>Tüm oyun modlarını keşfet</Text><ChevronRight color="#FFFFFF" size={16} /></View>
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={{ color: colors.textPrimary, fontFamily: 'Poppins-Bold', fontSize: 15 }}>
+              Farklı oyun modları
+            </Text>
+            <Text style={{ color: colors.textSecondary, fontFamily: 'Poppins-Regular', fontSize: 12, lineHeight: 18 }}>
+              Soygun, gizli roller, takım oyunları ve daha fazlası.
+            </Text>
           </View>
-          <Text style={styles.modeSpotlightFox}>🦊</Text>
+          <ChevronRight color={colors.textSecondary} size={20} />
         </Pressable>
 
-        {/* Quick Bluff Rules / Scoring Highlights Banner */}
-        <View style={styles.miniRulesRow}>
-          {QUICK_SCORING_RULES.map((rule) => {
-            const Icon = rule.icon;
-            return (
-              <Pressable
-                key={rule.key}
-                onPress={() => trigger('light')}
-                style={({ pressed }) => [
-                  styles.miniRuleCard,
-                  {
-                    transform: [{ scale: pressed ? 0.96 : 1 }],
-                  },
-                ]}
-              >
-                <View style={styles.miniRuleCardContent}>
-                  <View style={styles.miniRuleHeader}>
-                    <View style={[styles.miniRuleIconCircle, { backgroundColor: rule.iconBg }]}>
-                      <Icon size={12} color={rule.color} strokeWidth={2.6} />
-                    </View>
-                    <Text style={[styles.miniRuleScore, { color: rule.color }]}>
-                      {rule.score}
-                    </Text>
-                  </View>
-                  <Text style={styles.miniRuleLabel} numberOfLines={2}>
+        <View style={{ gap: 10 }}>
+          <Text style={{ color: colors.textPrimary, fontFamily: 'Poppins-Bold', fontSize: 17 }}>
+            Puanlama
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 9 }}>
+            {QUICK_SCORING_RULES.map((rule) => {
+              const Icon = rule.icon;
+              return (
+                <View
+                  key={rule.key}
+                  style={{
+                    flex: 1,
+                    minHeight: 94,
+                    padding: 11,
+                    borderRadius: 15,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    backgroundColor: colors.bgCard,
+                    justifyContent: 'space-between',
+                    gap: 7,
+                  }}
+                >
+                  <Icon color={rule.color} size={18} />
+                  <Text style={{ color: rule.color, fontFamily: 'Poppins-Bold', fontSize: 20 }}>
+                    {rule.score}
+                  </Text>
+                  <Text style={{ color: colors.textSecondary, fontFamily: 'Poppins-Medium', fontSize: 10, lineHeight: 14 }}>
                     {rule.label}
                   </Text>
                 </View>
-              </Pressable>
-            );
-          })}
+              );
+            })}
+          </View>
         </View>
 
-        {/* Categories Showcase */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>Kategoriler</Text>
-            <Pressable onPress={() => router.push('/category-select')}>
-              <Text style={styles.sectionLink}>Tümünü Gör</Text>
+        <View style={{ gap: 11 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ color: colors.textPrimary, fontFamily: 'Poppins-Bold', fontSize: 17 }}>
+              Kategoriler
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Tüm kategorileri gör"
+              onPress={() => router.push('/category-select')}
+              hitSlop={8}
+              style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 5 }}
+            >
+              <Text style={{ color: colors.orange, fontFamily: 'Poppins-SemiBold', fontSize: 13 }}>
+                Tümünü Gör
+              </Text>
             </Pressable>
           </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.categoriesScrollView}
-            contentContainerStyle={styles.categoriesScroll}
-          >
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
             {CATEGORY_OPTIONS.map((category) => (
               <Pressable
                 key={category.id}
-                onPress={() => {
-                  soundService.play('click');
-                  router.push('/category-select');
-                }}
-                style={({ pressed }) => [
-                  styles.catCardPressable,
-                  { transform: [{ scale: pressed ? 0.96 : 1 }] },
-                ]}
+                accessibilityRole="button"
+                accessibilityLabel={category.name + ' kategorisini seç'}
+                onPress={() => router.push('/category-select')}
+                style={({ pressed }) => ({
+                  minHeight: 48,
+                  width: '48%',
+                  flexGrow: 1,
+                  flexBasis: '46%',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 9,
+                  paddingHorizontal: 12,
+                  borderRadius: 13,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  backgroundColor: colors.bgCard,
+                  opacity: pressed ? 0.82 : 1,
+                })}
               >
-                <ImageBackground
-                  source={categoryOptionImages[category.id]}
-                  style={styles.catCard}
-                  imageStyle={styles.catCardImage}
-                >
-                  <LinearGradient
-                    colors={[colors.categoryOverlayTop, colors.categoryOverlayBottom]}
-                    style={StyleSheet.absoluteFill}
-                    pointerEvents="none"
-                  />
-                  <View style={styles.catCardContent}>
-                    <View style={styles.catEmojiCircle}>
-                      <Text style={styles.catEmoji}>{category.emoji}</Text>
-                    </View>
-                    <Text style={styles.catName} numberOfLines={2}>
-                      {category.name}
-                    </Text>
-                  </View>
-                </ImageBackground>
+                <Text style={{ fontSize: 19 }}>{category.emoji}</Text>
+                <Text numberOfLines={1} style={{ flex: 1, color: colors.textPrimary, fontFamily: 'Poppins-Medium', fontSize: 12 }}>
+                  {category.name}
+                </Text>
               </Pressable>
             ))}
-          </ScrollView>
-        </View>
-
-        {/* How to Play - Kızılkuyruk guide cards */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Nasıl Oynanır?</Text>
-          <Card variant="surface" style={styles.howToCard}>
-            <View style={styles.howToRow}>
-              <View style={[styles.howToBadge, { backgroundColor: colors.purpleSurface }]}>
-                <Gamepad2 color={colors.purpleSoft} size={22} />
-              </View>
-              <View style={styles.howToText}>
-                <Text style={styles.howToTitle}>1. Odaya Gir & Soru Gelir</Text>
-                <Text style={styles.howToDesc}>
-                  2-10 arkadaşınla odaya katıl. Kategori sorusu aynı anda herkese açılır.
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.howToRow}>
-              <View style={[styles.howToBadge, { backgroundColor: colors.orangeSurface }]}>
-                <Zap color={colors.orange} size={22} />
-              </View>
-              <View style={styles.howToText}>
-                <Text style={styles.howToTitle}>2. Sahte Cevap Yaz & Şıkları Karıştır</Text>
-                <Text style={styles.howToDesc}>
-                  Herkes inandırıcı bir yalan uydurur. Gerçek cevap ve sahteler harmanlanır!
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.howToRow}>
-              <View style={[styles.howToBadge, { backgroundColor: colors.successSurface }]}>
-                <Sparkles color={colors.lime} size={22} />
-              </View>
-              <View style={styles.howToText}>
-                <Text style={styles.howToTitle}>3. Tuzağa Düşür & Tuzağa Düşme!</Text>
-                <Text style={styles.howToDesc}>
-                  Doğru cevaba +2 puan; sahtene kanan her rakip için +1 puan kap! Yanılsan da puan kaybetmezsin.
-                </Text>
-              </View>
-            </View>
-          </Card>
-        </View>
-
-        {/* Leaderboard Preview */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>Liderlik Tablosu</Text>
-            <Pressable
-              onPress={() => router.push('/(tabs)/liderlik')}
-              style={styles.linkRow}
-            >
-              <Text style={styles.sectionLink}>Tümü</Text>
-              <ChevronRight color={colors.orange} size={16} />
-            </Pressable>
           </View>
-
-          <Card variant="default" style={styles.leaderCard}>
-            {leaderPreview.length === 0 ? (
-              <Text style={styles.emptyText}>Henüz kayıtlı skor bulunmuyor.</Text>
-            ) : (
-              leaderPreview.map((p, i) => (
-                <View
-                  key={p.id}
-                  style={[
-                    styles.leaderRow,
-                    i !== leaderPreview.length - 1 && styles.leaderRowBorder,
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.rankCircle,
-                      i === 0 && styles.rankCircleFirst,
-                      i === 1 && styles.rankCircleSecond,
-                      i === 2 && styles.rankCircleThird,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.rankText,
-                        i === 0 && { color: colors.yellow },
-                      ]}
-                    >
-                      {i + 1}
-                    </Text>
-                  </View>
-                  <Avatar avatarKey={p.avatarKey} userId={p.id} size={36} />
-                  <Text style={styles.leaderName} numberOfLines={1}>
-                    {p.name}
-                  </Text>
-                  <Badge tone={i === 0 ? 'yellow' : i < 3 ? 'neutral' : 'purple'}>
-                    {p.score} P
-                  </Badge>
-                </View>
-              ))
-            )}
-          </Card>
         </View>
+
+        {leaderPreview.length > 0 ? (
+          <View style={{ gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={{ color: colors.textPrimary, fontFamily: 'Poppins-Bold', fontSize: 17 }}>
+                Liderlik
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Liderlik tablosunun tamamını aç"
+                onPress={() => router.push('/(tabs)/liderlik')}
+                hitSlop={8}
+                style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 5 }}
+              >
+                <Text style={{ color: colors.orange, fontFamily: 'Poppins-SemiBold', fontSize: 13 }}>
+                  Tümünü Gör
+                </Text>
+              </Pressable>
+            </View>
+            <Card variant="surface" style={{ padding: 12, gap: 10 }}>
+              {leaderPreview.map((player, index) => (
+                <View key={player.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <Text style={{ width: 22, color: colors.orange, fontFamily: 'Poppins-Bold', fontSize: 14 }}>
+                    {index + 1}.
+                  </Text>
+                  <Avatar avatarKey={player.avatarKey} userId={player.id} size={34} />
+                  <Text numberOfLines={1} style={{ flex: 1, color: colors.textPrimary, fontFamily: 'Poppins-Medium', fontSize: 13 }}>
+                    {player.name}
+                  </Text>
+                  <Badge tone={index === 0 ? 'yellow' : 'neutral'}>{player.score} P</Badge>
+                </View>
+              ))}
+            </Card>
+          </View>
+        ) : null}
       </ScrollView>
     </Screen>
   );
