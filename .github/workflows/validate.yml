@@ -30,7 +30,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Run automated tests
         run: npm test
@@ -38,6 +38,10 @@ jobs:
       - name: Type-check TypeScript
         if: ${{ !cancelled() }}
         run: npm run typecheck
+
+      - name: Build Next.js production app
+        if: ${{ !cancelled() }}
+        run: npm run build
 
       - name: Run ESLint
         if: ${{ !cancelled() }}
