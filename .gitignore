@@ -36,3 +36,8 @@ yarn-error.*
 
 # Supabase CLI machine-local state
 supabase/.temp/
+
+# Next.js
+.next/
+out/
+coverage/
