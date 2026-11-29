@@ -29,7 +29,7 @@ export default function GameModesScreen() {
           </Pressable>
           <Text style={s.eyebrow}>KIZILKUYRUK · OYUN EVRENİ</Text>
         </View>
-        <Text style={s.title}>{'Klasik Blöf.\nHer tur başka bir tuzak.'}</Text>
+        <Text style={s.title}>Bir oyun seç.</Text>
         <Text style={s.lead}>
           Blöf, takım bulmacaları, refleks ve yarış modları. Ekibini topla, sana uygun oyunu seç.
         </Text>
