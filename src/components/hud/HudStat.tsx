@@ -1,2 +1,0 @@
-import type { ReactNode } from 'react';
-export function HudStat({icon,label,value}:{icon:ReactNode;label:string;value:string|number}){return <div className="glass flex min-w-0 items-center gap-2 rounded-2xl px-3 py-2.5"><span className="text-amber-300">{icon}</span><div className="min-w-0"><div className="text-[10px] font-bold uppercase tracking-[.14em] text-violet-200/65">{label}</div><div className="truncate text-sm font-black tabular-nums text-white">{value}</div></div></div>;}
