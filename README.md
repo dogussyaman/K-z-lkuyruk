@@ -5,6 +5,32 @@ Kayıp Kare ve Gece Pazarı. Kurallar ve veritabanı kurulumu: [Party games](doc
 Yeni beş oyun için `20261029074751_distinct_party_games.sql` migrationı gerekir.
 
 
+## Next.js + Phaser (new web app)
+
+The new web application uses Next.js App Router in `src/app`, Phaser 3 for the
+Kızılküre Parkuru canvas, Zustand for the React/Phaser bridge, Tailwind CSS,
+Framer Motion and Howler.js.
+
+```bash
+npm install
+npm run dev
+```
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for the Next.js client. The existing
+`EXPO_PUBLIC_*` names remain accepted during the transition. Only public
+publishable/anon credentials belong in browser variables; never expose a
+`service_role` key.
+
+Vercel should use the repository root, the Next.js framework preset,
+`npm install --no-audit --no-fund` as install command and `npm run build` as
+the build command. These settings are also declared in `vercel.json`.
+
+The Expo Router application is preserved under `legacy-expo-app/` and uses
+that custom route root from `app.json`. Run it separately with
+`npm run expo:dev`. Do not remove its native dependencies until the new
+Next.js + Capacitor release has passed the migration checks.
+
 ## Local setup
 
 1. Install dependencies with `npm install`.
