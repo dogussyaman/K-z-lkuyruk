@@ -64,6 +64,7 @@ export default function KizilkureParkuruScreen() {
   const [pose, setPose] = useState<Pose>({ x: 48, y: 186, rotation: 0 });
   const [checkpointLabel, setCheckpointLabel] = useState('BAŞLANGIÇ');
   const [gemsCollected, setGemsCollected] = useState(0);
+  const [collectedGemIndices, setCollectedGemIndices] = useState<number[]>([]);
   const [stageSubmitting, setStageSubmitting] = useState(false);
   const inputs = useRef({ left: false, right: false, jump: false });
   const jumpRequested = useRef(false);
@@ -79,6 +80,7 @@ export default function KizilkureParkuruScreen() {
   const stageNumber = state?.me?.stage ?? 1;
   const stage: PlatformerStage = PLATFORMER_STAGES[Math.max(0, Math.min(PLATFORMER_STAGES.length - 1, stageNumber - 1))];
   const me = state?.me;
+  const activeStage = me?.stage;
   const isFinished = state?.phase === 'finished' || !!me?.finished;
   const startTime = me?.stageStartedAt ? Date.parse(me.stageStartedAt) : 0;
   const canPlay = state?.phase === 'race' && !!me && !me.finished && !stageSubmitting && now >= startTime;
@@ -131,6 +133,8 @@ export default function KizilkureParkuruScreen() {
     return () => clearInterval(timer);
   }, []);
 
+  // A server stage transition intentionally resets local physics and HUD state once.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!me || priorStage.current === me.stage) return;
     priorStage.current = me.stage;
@@ -140,6 +144,7 @@ export default function KizilkureParkuruScreen() {
     setStageSubmitting(false);
     setCheckpointLabel('BAŞLANGIÇ');
     setGemsCollected(0);
+    setCollectedGemIndices([]);
     frame.current = {
       x: nextStage.startX,
       y: (nextStage.platforms[0]?.y ?? 204) - BALL,
@@ -154,9 +159,10 @@ export default function KizilkureParkuruScreen() {
     setPose({ x: nextStage.startX, y: (nextStage.platforms[0]?.y ?? 204) - BALL, rotation: 0 });
     void soundService.play('true', 0.28);
   }, [me?.stage]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const finishStage = useCallback(async (stageToFinish: number) => {
-    if (!roomCode || finishing.current || flight.current || !state?.me || state.me.stage !== stageToFinish) return;
+    if (!roomCode || finishing.current || flight.current || activeStage !== stageToFinish) return;
     finishing.current = true;
     flight.current = true;
     setStageSubmitting(true);
@@ -178,7 +184,7 @@ export default function KizilkureParkuruScreen() {
       flight.current = false;
       setStageSubmitting(false);
     }
-  }, [roomCode, state?.me, refresh]);
+  }, [roomCode, activeStage, refresh]);
 
   useEffect(() => {
     if (pose.x >= stage.finishX - BALL && canPlay) void finishStage(stageNumber);
@@ -297,6 +303,7 @@ export default function KizilkureParkuruScreen() {
         if (Math.hypot(gem.x - body.x, gem.y - body.y) <= BALL + 16) {
           body.gems.add(index);
           setGemsCollected(body.gems.size);
+          setCollectedGemIndices([...body.gems]);
           void soundService.play('true', 0.18);
         }
       });
@@ -402,7 +409,7 @@ export default function KizilkureParkuruScreen() {
                       <Path d={`M ${x + 2} 88 l 45 12 -45 13 Z`} fill={checkpointLabel === `KONTROL ${index + 1}` ? '#FFE17D' : '#D8E7E7'} />
                     </G>
                   ))}
-                  {stage.gems.map((gem, index) => !frame.current.gems.has(index) ? <G key={`gem-${index}`}>
+                  {stage.gems.map((gem, index) => !collectedGemIndices.includes(index) ? <G key={`gem-${index}`}>
                     <Circle cx={gem.x} cy={gem.y} r="13" fill="#FFE17D" opacity="0.2" />
                     <Polygon points={`${gem.x},${gem.y - 10} ${gem.x + 4},${gem.y - 3} ${gem.x + 11},${gem.y} ${gem.x + 4},${gem.y + 3} ${gem.x},${gem.y + 10} ${gem.x - 4},${gem.y + 3} ${gem.x - 11},${gem.y} ${gem.x - 4},${gem.y - 3}`} fill="#FFE17D" stroke="#FFF8D2" strokeWidth="1.5" />
                   </G> : null)}
