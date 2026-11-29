@@ -31,7 +31,7 @@ export default function GameModesScreen() {
         </View>
         <Text style={s.title}>{'Klasik Blöf.\nHer tur başka bir tuzak.'}</Text>
         <Text style={s.lead}>
-          Sahte cevaplarını yaz, arkadaşlarını tuzağa düşür ve doğru cevabı bul. Klasik Kızılkuyruk deneyimi, herkes kendi cihazında.
+          Blöf, takım bulmacaları, refleks ve yarış modları. Ekibini topla, sana uygun oyunu seç.
         </Text>
         {games.map((g, i) => {
           const t = getGameModeTheme(g.id);
@@ -39,6 +39,8 @@ export default function GameModesScreen() {
             <Pressable
               key={g.id}
               accessibilityRole="button"
+              accessibilityLabel={`${g.name}. ${g.tagline}. ${g.playerCountLabel}.`}
+              accessibilityHint="Bu oyun için oda ayarlarını açar"
               onPress={() => {
                 soundService.play('click', 0.45);
                 if (g.id === 'classic') router.push('/create-room');
