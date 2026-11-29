@@ -22,7 +22,12 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "root": "./legacy-expo-app"
+        }
+      ],
       "expo-font",
       "expo-web-browser",
       "expo-splash-screen",
