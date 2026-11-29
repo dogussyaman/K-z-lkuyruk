@@ -391,11 +391,21 @@ export default function KizilkureParkuruScreen() {
                   {backgroundDots.map((x, index) => <Circle key={`star-${x}`} cx={x} cy={45 + (index % 3) * 28} r={index % 2 ? 3 : 4} fill="#FFF6C9" opacity="0.76" />)}
                   <Path d={`M ${cameraX - 30} 170 Q ${cameraX + viewportWidth * 0.22} 84 ${cameraX + viewportWidth * 0.47} 171 T ${cameraX + viewportWidth + 60} 150 L ${cameraX + viewportWidth + 60} 260 L ${cameraX - 30} 260 Z`} fill="#34206F" opacity="0.48" />
                   <Path d={`M ${cameraX - 30} 192 Q ${cameraX + viewportWidth * 0.2} 129 ${cameraX + viewportWidth * 0.43} 190 T ${cameraX + viewportWidth + 60} 177 L ${cameraX + viewportWidth + 60} 260 L ${cameraX - 30} 260 Z`} fill="#47218C" opacity="0.46" />
+                  {Array.from({ length: 9 }, (_, index) => {
+                    const x = cameraX + index * (viewportWidth / 5) - 34;
+                    const y = 178 + (index % 3) * 15;
+                    const size = 18 + (index % 3) * 8;
+                    return <G key={`pine-${index}`} opacity={0.38 + (index % 2) * 0.12}>
+                      <Path d={`M ${x} ${y + size * 2.1} L ${x + size} ${y - size} L ${x + size * 2} ${y + size * 2.1} Z`} fill={index % 2 ? '#20134F' : '#25175D'} />
+                      <Rect x={x + size * 0.88} y={y + size * 1.55} width={size * 0.24} height={size * 0.9} fill="#211447" />
+                    </G>;
+                  })}
                   {stage.platforms.map((platform, index) => (
                     <G key={`platform-${index}`}>
-                      <Rect x={platform.x} y={platform.y} width={platform.width} height={platform.height} rx="11" fill="url(#platform)" stroke={stage.highlight} strokeOpacity="0.56" strokeWidth="2" />
-                      <Rect x={platform.x + 6} y={platform.y + 7} width={Math.max(0, platform.width - 12)} height="8" rx="4" fill={stage.highlight} opacity="0.7" />
-                      {Array.from({ length: Math.floor(platform.width / 58) }, (_, dot) => <Circle key={`stone-${index}-${dot}`} cx={platform.x + 28 + dot * 58} cy={platform.y + 37} r="3" fill="#D1E3C7" opacity="0.26" />)}
+                      <Rect x={platform.x} y={platform.y} width={platform.width} height={platform.height} rx="11" fill="url(#platform)" stroke="#9B62FF" strokeOpacity="0.72" strokeWidth="2" />
+                      <Rect x={platform.x + 3} y={platform.y - 5} width={Math.max(0, platform.width - 6)} height="12" rx="6" fill="#54D78C" stroke="#B5FFB7" strokeWidth="1.5" />
+                      <Rect x={platform.x + 7} y={platform.y + 10} width={Math.max(0, platform.width - 14)} height="5" rx="3" fill={stage.highlight} opacity="0.35" />
+                      {Array.from({ length: Math.floor(platform.width / 48) }, (_, dot) => <G key={`stone-${index}-${dot}`}><Circle cx={platform.x + 24 + dot * 48} cy={platform.y + 34} r="10" fill="#24164D" opacity="0.62" /><Circle cx={platform.x + 24 + dot * 48} cy={platform.y + 34} r="8" fill="#4C367B" opacity="0.52" /></G>)}
                     </G>
                   ))}
                   {stage.hazards.map((hazard, index) => {
@@ -536,16 +546,16 @@ const s = StyleSheet.create({
   retryText: { color: '#211824', fontSize: 10, fontWeight: '900' },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   controlGroup: { flexDirection: 'row', gap: 9 },
-  directionButton: { width: 72, height: 67, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: '#24134F', borderWidth: 1, borderColor: '#7041C7' },
+  directionButton: { width: 78, height: 72, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#24134F', borderWidth: 1, borderColor: '#7041C7' },
   directionPressed: { backgroundColor: '#454055', transform: [{ scale: 0.96 }] },
   directionGlyph: { color: '#FFF5F0', fontSize: 26, lineHeight: 30, fontWeight: '900' },
   directionHint: { color: '#B4AABD', fontSize: 8, fontWeight: '900', letterSpacing: 0.8 },
-  jumpButton: { flex: 1, maxWidth: 190, height: 67, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFB52E', borderWidth: 2, borderColor: '#FFE7A2', shadowColor: '#FF8A24', shadowOpacity: 0.27, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } },
+  jumpButton: { flex: 1, maxWidth: 220, height: 76, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFB52E', borderWidth: 2, borderColor: '#FFE7A2', shadowColor: '#FF8A24', shadowOpacity: 0.42, shadowRadius: 18, shadowOffset: { width: 0, height: 5 } },
   jumpPressed: { backgroundColor: '#FFD36B', transform: [{ scale: 0.97 }] },
   jumpGlyph: { color: '#2B1D28', fontSize: 22, lineHeight: 25, fontWeight: '900' },
   jumpLabel: { color: '#2B1D28', fontSize: 10, fontWeight: '900', letterSpacing: 1 },
   hint: { color: '#91899F', textAlign: 'center', fontSize: 9, fontWeight: '700' },
-  ranking: { backgroundColor: '#160D36', borderWidth: 1, borderColor: '#54329A', borderRadius: 21, padding: 14, gap: 13 },
+  ranking: { backgroundColor: '#160D36', borderWidth: 1, borderColor: '#7041C7', borderRadius: 24, padding: 14, gap: 13 },
   rankingHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rankingTitle: { color: '#FFF6F0', fontSize: 15, fontWeight: '900' },
   rankingSubtitle: { color: '#A99FB4', fontSize: 9, marginTop: 2 },
