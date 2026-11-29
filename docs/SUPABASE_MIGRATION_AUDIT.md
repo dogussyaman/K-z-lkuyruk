@@ -29,6 +29,28 @@ The first two historical migrations, `20261025211337` and `20261025211633`, were
 - Ran the player-reporting SQL smoke test with synthetic Auth users and rolled
   back the test transaction.
 
+## Production grant fix — 2026-11-29
+
+Applied and recorded migration `20261129101604_grant_authenticated_create_room_rpcs`.
+It grants `EXECUTE` to `authenticated` for these room-creation RPCs and
+revokes it from `PUBLIC`, `anon`, and the previous explicit
+`authenticated` ACL before granting the intended role:
+
+- `create_parkur_room_secure`
+- `create_kivilcim_room_secure`
+- `create_kizilkure_room_secure`
+
+Before the fix, all three were executable only by `postgres` and
+`service_role`, so signed-in clients could not create rooms for those modes.
+Each function is `SECURITY DEFINER`, checks `auth.uid()`, and validates the
+requested game mode. After the fix, verification confirmed
+`authenticated=true`, `anon=false`, and `PUBLIC=false` for all three.
+The related start/state/action RPCs were also checked and already had the
+expected authenticated-only execution grants.
+
+The matching migration file is
+`supabase/migrations/20261129101604_grant_authenticated_create_room_rpcs.sql`.
+
 ## Repository and production history reconciliation — snapshot 2026-11-29
 
 The repository contains 61 SQL migration files. The production migration history
