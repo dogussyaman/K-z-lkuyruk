@@ -347,6 +347,7 @@ export default function KizilkureParkuruScreen() {
     : 0;
   const currentElapsed = (me?.totalElapsedMs ?? 0) + (!me?.finished ? stageElapsed : 0);
   const cameraX = Math.max(0, Math.min(stage.length - viewportWidth, pose.x - viewportWidth * 0.34));
+  const runCycle = Math.sin(now / 72) * Math.min(1, Math.abs(frame.current.vx) / 2);
   const backgroundDots = [120, 390, 690, 1010, 1325, 1535];
   const winner = state?.players.find(player => player.id === state.winnerId);
 
@@ -445,7 +446,8 @@ export default function KizilkureParkuruScreen() {
                     <Ellipse cx="34" cy="-13" rx="2.6" ry="4" fill="#21172B" />
                     <Circle cx="47" cy="0" r="3.1" fill="#2A1728" />
                     <Path d="M 29 5 Q 35 10 40 5" fill="none" stroke="#8F2D35" strokeWidth="1.5" strokeLinecap="round" />
-                    <Path d="M -9 12 L -16 21 L -8 21 L -2 12 M 12 11 L 18 20 L 26 19 L 20 9" fill="#7D2B3A" opacity="0.95" />
+                    <Path d={`M -9 11 L ${-16 - runCycle * 5} ${19 + runCycle * 3} L ${-8 - runCycle * 5} ${21 + runCycle * 3} L -2 12 Z`} fill="#7D2B3A" opacity="0.98" />
+                    <Path d={`M 12 10 L ${18 + runCycle * 5} ${19 - runCycle * 3} L ${26 + runCycle * 5} ${19 - runCycle * 3} L 20 9 Z`} fill="#7D2B3A" opacity="0.98" />
                   </G> : null}
                 </Svg>
               </View>
