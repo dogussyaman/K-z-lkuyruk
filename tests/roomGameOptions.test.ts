@@ -34,7 +34,8 @@ test('game catalog exposes all eight playable featured games as illustrated card
 
   assert.match(source, /source=\{gameModeImages\[g\.illustrationKey\]\}/);
   assert.match(source, /<ImageBackground/);
-  assert.match(source, /FEATURED_GAMES\.map/);
+  assert.match(source, /const games = FEATURED_GAMES/);
+  assert.match(source, /games\.map/);
   assert.match(source, /pathname: '\/mode-create-room', params: \{ mode: g\.id \}/);
   assert.match(source, /if \(g\.id === 'classic'\) router\.push\('\/create-room'\)/);
 });
