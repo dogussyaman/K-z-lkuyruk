@@ -59,9 +59,11 @@ review assets. See [Store release checklist](docs/STORE_RELEASE_CHECKLIST.md).
 
 ## Supabase schema and production migration safety
 
-The production Supabase project currently records 20 migrations. The repository
-also contains 29 SQL migration files that do not have matching production
-history entries. Some of their schema changes appear in the live database,
+The production Supabase project currently records 31 migrations. The repository
+contains 61 SQL migration files; 34 file version IDs do not have matching
+production history entries, and four recorded production versions do not have
+a same-version file in the repository. The exact snapshot and reconciliation
+list are tracked in [the Supabase migration audit](docs/SUPABASE_MIGRATION_AUDIT.md). Some of their schema changes appear in the live database,
 which indicates that at least part of the history was applied manually or
 through a different migration sequence.
 
