@@ -15,6 +15,7 @@ type ParkurPlayer = {
   parkourPosition: number; parkourLane: number; finishTurn: number | null; submitted: boolean;
 };
 type Hazard = { kind: 'mud' | 'ice' | 'ramp' | 'gate'; lane: number; label: string };
+type ParkurControls = { step: number; aim: number; power: number; boost: boolean };
 type ParkurState = {
   mode: 'tilki_parkuru'; phase: 'lobby' | 'aim' | 'report' | 'finished'; round: number; step: number;
   deadline: string | null; pausedAt: string | null; isHost: boolean; canAct: boolean;
@@ -30,9 +31,7 @@ const hazardIcon = (kind?: Hazard['kind']) => kind === 'mud' ? '◉' : kind === 
 export default function TilkiParkuruScreen() {
   const { roomCode, currentPlayer, service, setRoomCode, setRoomState } = useGameStore();
   const [state, setState] = useState<ParkurState | null>(null);
-  const [aim, setAim] = useState(0);
-  const [power, setPower] = useState(70);
-  const [boost, setBoost] = useState(false);
+  const [controlState, setControlState] = useState<ParkurControls>({ step: 0, aim: 0, power: 70, boost: false });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(getServerNowMs);
@@ -40,6 +39,18 @@ export default function TilkiParkuruScreen() {
   const flight = useRef(false);
   const previousStage = useRef('');
   const { width } = useWindowDimensions();
+  const currentStep = state?.step ?? 0;
+  const controls = controlState.step === currentStep
+    ? controlState
+    : { step: currentStep, aim: 0, power: 70, boost: false };
+  const { aim, power, boost } = controls;
+  const updateControls = (patch: Partial<Omit<ParkurControls, 'step'>>) => {
+    setControlState((previous) => ({
+      ...(previous.step === currentStep ? previous : { step: currentStep, aim: 0, power: 70, boost: false }),
+      ...patch,
+      step: currentStep,
+    }));
+  };
 
   const refresh = useCallback(async () => {
     if (!roomCode) return;
@@ -74,7 +85,6 @@ export default function TilkiParkuruScreen() {
   }, [roomCode]);
 
   useEffect(() => { const clock = setInterval(() => setNow(getServerNowMs()), 250); return () => clearInterval(clock); }, []);
-  useEffect(() => { setAim(0); setPower(70); setBoost(false); }, [state?.step]);
   useEffect(() => {
     const stage = `${state?.step ?? 0}:${state?.phase ?? ''}`;
     if (stage === previousStage.current) return;
@@ -216,11 +226,11 @@ export default function TilkiParkuruScreen() {
           <View style={s.controls}>
             <View style={s.controlsHeading}><View><Text style={s.trackEyebrow}>HAMLE SIRASI SENDE</Text><Text style={s.controlTitle}>Atışını ayarla</Text></View><View style={s.energy}><Zap size={15} color="#FFD166" /><Text style={s.energyText}>{state.me?.boosts ?? 0} takviye</Text></View></View>
             <Text style={s.label}>YÖN · {aim < 0 ? `SOL ${Math.abs(aim)}°` : aim > 0 ? `SAĞ ${aim}°` : 'DÜZ'}</Text>
-            <View style={s.adjustRow}><Pressable onPress={() => setAim(value => Math.max(-25, value - 5))} style={s.adjust}><Text style={s.adjustText}>− SOL</Text></Pressable><View style={s.direction}><Footprints color="#57E7FF" size={19} /><Text style={s.directionText}>{aim === 0 ? 'DÜZ' : aim < 0 ? 'SOLA KIR' : 'SAĞA KIR'}</Text></View><Pressable onPress={() => setAim(value => Math.min(25, value + 5))} style={s.adjust}><Text style={s.adjustText}>SAĞ +</Text></Pressable></View>
-            <View style={s.scale}>{[-25, -15, -5, 0, 5, 15, 25].map(value => <Pressable key={value} onPress={() => setAim(value)} style={[s.scalePoint, aim === value && s.scaleActive]}><Text style={[s.scaleText, aim === value && s.scaleTextActive]}>{value === 0 ? 'DÜZ' : value}</Text></Pressable>)}</View>
+            <View style={s.adjustRow}><Pressable onPress={() => updateControls({ aim: Math.max(-25, aim - 5) })} style={s.adjust}><Text style={s.adjustText}>− SOL</Text></Pressable><View style={s.direction}><Footprints color="#57E7FF" size={19} /><Text style={s.directionText}>{aim === 0 ? 'DÜZ' : aim < 0 ? 'SOLA KIR' : 'SAĞA KIR'}</Text></View><Pressable onPress={() => updateControls({ aim: Math.min(25, aim + 5) })} style={s.adjust}><Text style={s.adjustText}>SAĞ +</Text></Pressable></View>
+            <View style={s.scale}>{[-25, -15, -5, 0, 5, 15, 25].map(value => <Pressable key={value} onPress={() => updateControls({ aim: value }) style={[s.scalePoint, aim === value && s.scaleActive]}><Text style={[s.scaleText, aim === value && s.scaleTextActive]}>{value === 0 ? 'DÜZ' : value}</Text></Pressable>)}</View>
             <View style={s.powerHeader}><Text style={s.label}>FIRLATMA GÜCÜ</Text><Text style={s.powerValue}>{power}%</Text></View>
-            <View style={s.adjustRow}><Pressable onPress={() => setPower(value => Math.max(35, value - 5))} style={s.powerAdjust}><Text style={s.adjustText}>− AZALT</Text></Pressable><View style={s.powerBar}><View style={[s.powerFill, { width: `${(power - 35) / 65 * 100}%` }]} /></View><Pressable onPress={() => setPower(value => Math.min(100, value + 5))} style={s.powerAdjust}><Text style={s.adjustText}>ARTIR +</Text></Pressable></View>
-            <Pressable disabled={(state.me?.boosts ?? 0) < 1} onPress={() => setBoost(value => !value)} style={[s.boost, boost && s.boostActive, (state.me?.boosts ?? 0) < 1 && s.disabled]}><Zap size={17} color={boost ? '#FFD166' : '#A7BCC8'} /><Text style={[s.boostText, boost && { color: '#FFD166' }]}>{boost ? 'TAKVİYE AÇIK · +13 İLERLEME' : 'ENERJİ TAKVİYESİ KULLAN'}</Text><Text style={s.boostHint}>İki kez</Text></Pressable>
+            <View style={s.adjustRow}><Pressable onPress={() => updateControls({ power: Math.max(35, power - 5) })} style={s.powerAdjust}><Text style={s.adjustText}>− AZALT</Text></Pressable><View style={s.powerBar}><View style={[s.powerFill, { width: `${(power - 35) / 65 * 100}%` }]} /></View><Pressable onPress={() => updateControls({ power: Math.min(100, power + 5) })} style={s.powerAdjust}><Text style={s.adjustText}>ARTIR +</Text></Pressable></View>
+            <Pressable disabled={(state.me?.boosts ?? 0) < 1} onPress={() => updateControls({ boost: !boost })} style={[s.boost, boost && s.boostActive, (state.me?.boosts ?? 0) < 1 && s.disabled]}><Zap size={17} color={boost ? '#FFD166' : '#A7BCC8'} /><Text style={[s.boostText, boost && { color: '#FFD166' }]}>{boost ? 'TAKVİYE AÇIK · +13 İLERLEME' : 'ENERJİ TAKVİYESİ KULLAN'}</Text><Text style={s.boostHint}>İki kez</Text></Pressable>
             <View style={s.tip}><Text style={s.tipText}>{hazardKind === 'mud' ? 'Çamurlu şeritten kaç; yanlış şerit ilerlemeni yavaşlatır.' : hazardKind === 'ice' ? 'Buzda keskin dönüşe dikkat; bilyen yön değiştirebilir.' : hazardKind === 'ramp' ? 'Rampada yüksek güç ekstra sıçrama sağlar.' : 'Kapıdan kaçınmak için başka şeride kır.'}</Text></View>
             <Pressable disabled={busy} onPress={() => void submit()} style={[s.primary, busy && s.disabled]}>{busy ? <ActivityIndicator color="#06131C" /> : <><Zap size={18} color="#06131C" /><Text style={s.primaryText}>HAMLEYİ KİLİTLE</Text></>}</Pressable>
           </View>
