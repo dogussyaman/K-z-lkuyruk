@@ -53,8 +53,8 @@ The matching migration file is
 
 ## Repository and production history reconciliation — snapshot 2026-11-29
 
-The repository contains 61 SQL migration files. The production migration history
-contains 31 versions. Comparing the exact 14-digit version prefixes gives:
+The repository contains 62 SQL migration files. The production migration history
+contains 32 versions. Comparing the exact 14-digit version prefixes gives:
 
 - 34 repository files whose version IDs are not present in production history.
 - 4 production history versions without a repository file carrying the same
