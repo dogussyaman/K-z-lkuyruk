@@ -28,7 +28,8 @@ export type GameMode =
   | 'critical_signal'
   | 'drawing_chain'
   | 'kitchen_chaos'
-  | 'pirate_cannon';
+  | 'pirate_cannon'
+  | 'candy_match_arena';
 
 export interface Player {
   id: PlayerId;

@@ -7,15 +7,16 @@ import { CLASSIC_VARIANTS, FEATURED_GAMES, GAME_MODES } from '../features/game/m
 
 const source = readFileSync(resolve(process.cwd(), 'app/game-modes.tsx'), 'utf8');
 
-test('game catalog exposes all eight playable featured games as illustrated cards', () => {
+test('game catalog exposes all nine playable featured games as illustrated cards', () => {
   assert.deepEqual(ARCADE_GAME_IDS, [
     'critical_signal',
     'drawing_chain',
     'kitchen_chaos',
     'pirate_cannon',
+    'candy_match_arena',
   ]);
-  assert.equal(ARCADE_GAME_IDS.length, 4);
-  assert.equal(FEATURED_GAMES.length, 8);
+  assert.equal(ARCADE_GAME_IDS.length, 5);
+  assert.equal(FEATURED_GAMES.length, 9);
   assert.deepEqual(FEATURED_GAMES.map((mode) => mode.id), [
     'classic',
     ...ARCADE_GAME_IDS,

@@ -34,3 +34,18 @@ export async function advanceArcadeGame(roomCode: string, step: number): Promise
   });
   if (error) throw error;
 }
+
+export async function purchaseCandyAbility(
+  roomCode: string,
+  eventId: string,
+  ability: string,
+  targetPlayerId?: string,
+): Promise<void> {
+  const { error } = await ensureSupabase().rpc('candy_ability_secure', {
+    p_room_code: roomCode,
+    p_event_id: eventId,
+    p_ability: ability,
+    p_target_player_id: targetPlayerId ?? null,
+  });
+  if (error) throw error;
+}

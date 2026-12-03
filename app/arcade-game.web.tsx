@@ -3,7 +3,7 @@ import { DrawingCountdown, DrawingTeams } from '@/features/arcade/DrawingTeams';
 import { useTeamDrawing } from '@/features/arcade/useTeamDrawing';
 import { Screen, Button, Card } from '@/components/ui';
 import { useGameStore } from '@/store/gameStore';
-import { advanceArcadeGame, getArcadeState, submitArcadeAction } from '@/features/arcade/client';
+import { advanceArcadeGame, getArcadeState, submitArcadeAction, purchaseCandyAbility } from '@/features/arcade/client';
 import { KITCHEN_ACTIONS, SIGNAL_COLORS, isArcadeGameMode } from '@/features/arcade/catalog';
 import type { ArcadeAction, ArcadeState } from '@/features/arcade/types';
 import { Fragment, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -16,7 +16,7 @@ type DraftStroke = number[][];
 type DrawBridge = { setState: (state: ArcadeState | null) => void; setDraft: (strokes: DraftStroke[]) => void; clearDraft: () => void };
 
 const palette = { bg: '#080D18', panel: '#111B2A', border: '#25364A', text: '#F4F7FB', muted: '#96A9BD', cyan: '#42D7F5', orange: '#FF8A4C', green: '#53D7A2', red: '#FF5C6C' };
-const labels: Record<string, string> = { critical_signal: 'Kritik Sinyal', drawing_chain: 'Tilki Takım Çizimi', kitchen_chaos: 'Mutfak Kaosu', pirate_cannon: 'Korsan Topu' };
+const labels: Record<string, string> = { critical_signal: 'Kritik Sinyal', drawing_chain: 'Tilki Takım Çizimi', kitchen_chaos: 'Mutfak Kaosu', pirate_cannon: 'Korsan Topu', candy_match_arena: 'Şeker Arenası' };
 
 export default function ArcadeGameScreen() {
   const { roomCode, currentPlayer, service, setRoomCode, setRoomState } = useGameStore();
@@ -36,6 +36,7 @@ export default function ArcadeGameScreen() {
   const [ticket, setTicket] = useState(0);
   const [angle, setAngle] = useState(45);
   const [power, setPower] = useState(60);
+  const [selectedCandy, setSelectedCandy] = useState<number|null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useTeamDrawing(roomCode,hostId,state,draft,(next)=>{strokesRef.current=next;liveStrokeRef.current=null;drawingPointer.current=null;setDraft(next);bridgeRef.current?.setDraft(next);},(step,strokes)=>setRemoteDraft({step,strokes,receivedAt:Date.now()}),setError);
@@ -101,6 +102,7 @@ export default function ArcadeGameScreen() {
           if (s.mode==='drawing_chain') this.paintDrawing(g,w,h,s);
           if (s.mode==='kitchen_chaos') this.paintKitchen(g,w,h,s);
           if (s.mode==='pirate_cannon') this.paintCannon(g,w,h,s);
+          if (s.mode==='candy_match_arena') this.paintCandy(g,w,h,s);
         }
         paintSignal(g: Phaser.GameObjects.Graphics,w: number,h: number,s: ArcadeState) {
           const pub=s.public as any; const hint=s.me as any;
@@ -148,6 +150,21 @@ export default function ArcadeGameScreen() {
           }
           this.addText(w*.09,h*.035,s.phase==='draw'?'ÇİZİM MASASI':'TAHMİN SIRASI',14,'#8DEEFF');
           this.addText(w*.09,h*.89,s.phase==='draw'?(item.text ?? 'CANLI ÇİZİM'):(`ZİNCİR ${pub.chainStep ?? 0} / ${pub.totalSteps ?? 0}`),13,'#F6FBFF');
+        }
+        paintCandy(g:Phaser.GameObjects.Graphics,w:number,h:number,s:ArcadeState) {
+          const board=((s.me as any).board??[]) as number[];
+          const pub=s.public as any;
+          const cell=Math.min(w,h)*0.085;
+          const startX=(w-cell*8)/2;
+          const startY=(h-cell*8)/2+8;
+          const colors=[0xff5e6c,0x48b7ff,0xffd166,0x55e0a3,0xb78aff];
+          board.forEach((candy,index)=>{
+            const row=Math.floor(index/8),col=index%8;
+            g.fillStyle(colors[candy%colors.length]??colors[0],1);
+            g.fillRoundedRect(startX+col*cell,startY+row*cell,cell-5,cell-5,10);
+          });
+          this.addText(w*.08,h*.04,`AŞAMA ${pub.level ?? 1}/10 · HEDEF ${pub.target ?? 900}`,14,'#FF9CD7');
+          this.addText(w*.08,h*.89,`${(s.me as any).score ?? 0} PUAN · ${(s.me as any).credits ?? 0} KREDİ`,12,'#F6FBFF');
         }
         paintKitchen(g:Phaser.GameObjects.Graphics,w:number,h:number,s:ArcadeState) {
           const pub=s.public as any; const orders=pub.orders ?? [];
@@ -266,7 +283,43 @@ export default function ArcadeGameScreen() {
     </View>
     {state.mode==='drawing_chain'&&state.public.rulesVersion===2&&state.phase==='draw'&&canAct&&<View style={[styles.panel,styles.drawControls]}><Text style={styles.panelTitle}>Çiz: {String((state.me as any).text??'')}</Text><Text style={styles.muted}>Takım arkadaşların ve rakip takım çizimini canlı görüyor.</Text><Button label="Tuvali temizle" disabled={draft.length===0} onPress={clearDraft}/></View>}
     {state.mode==='drawing_chain'&&state.public.rulesVersion===2&&<DrawingTeams state={state} playerId={hostId}/>}
-    {state.mode!=='drawing_chain'&&<View style={styles.playerRow}>{state.players.map(p=><View key={p.id} style={[styles.playerChip,{borderColor:p.id===state.currentPlayerId?palette.cyan:palette.border}]}><Text style={styles.playerName}>{p.name}{p.isHost?' 👑':''}</Text><Text style={styles.playerMeta}>{p.score} P{typeof p.team==='number'?` · ${p.team===0?'KIRMIZI':'MAVİ'}`:''}{p.submitted?' · HAZIR':''}</Text></View>)}</View>}
+    {state.mode==='candy_match_arena'&&state.phase!=='finished'&&<View style={styles.panel}>
+      <Text style={styles.panelTitle}>AŞAMA {String(publicState.level)}/10 · HEDEF {String(publicState.target)}</Text>
+      <Text style={styles.muted}>{String((state.me as any).score??0)} puan · {String((state.me as any).credits??0)} kredi</Text>
+      <View style={styles.candyGrid}>
+        {((state.me as any).board??[]).map((candy:number,index:number)=>{
+          const colors=['#FF5E6C','#48B7FF','#FFD166','#55E0A3','#B78AFF'];
+          const row=Math.floor(index/8),col=index%8;
+          return <Pressable key={index} accessibilityLabel={`Şeker ${row+1}, ${col+1}`} onPress={()=>{
+            if(selectedCandy===null){setSelectedCandy(index);return;}
+            if(selectedCandy===index){setSelectedCandy(null);return;}
+            const fr=Math.floor(selectedCandy/8),fc=selectedCandy%8;
+            if(Math.abs(fr-row)+Math.abs(fc-col)!==1){setSelectedCandy(index);return;}
+            setSelectedCandy(null);
+            void act({action:'swap',eventId:`move-${Date.now()}-${selectedCandy}-${index}`,from:selectedCandy,to:index});
+          }} style={[styles.candyCell,{backgroundColor:colors[candy%colors.length],borderColor:selectedCandy===index?'#FFFFFF':palette.border}]}><Text style={styles.candyText}>◆</Text></Pressable>;
+        })}
+      </View>
+      <View style={styles.inline}>
+        {[
+          ['extra_time','Ek süre',2],
+          ['shield','Kalkan',3],
+          ['shuffle','Karıştır',2],
+          ['score_bonus','Puan bonusu',4],
+        ].map(([ability,label,cost])=> <Button key={String(ability)} label={`${label} · ${cost}`} disabled={!canAct||busy} onPress={async()=>{try{await purchaseCandyAbility(roomCode,`ability-${Date.now()}-${ability}`,String(ability));}catch(cause){setError(cause instanceof Error?cause.message:'Yetenek kullanılamadı.');}}}/>)}
+      </View>
+      {state.players.filter(p=>p.id!==hostId).slice(0,1).map(target=>
+        <View key={target.id} style={styles.inline}>
+          {[
+            ['lock_cells','Rakibi kilitle',4],
+            ['time_penalty','15 sn düşür',5],
+            ['freeze','Rakibi dondur',5],
+            ['obstacle','Engel ekle',6],
+          ].map(([ability,label,cost])=> <Button key={String(ability)} label={`${label} · ${cost}`} disabled={!canAct||busy} onPress={async()=>{try{await purchaseCandyAbility(roomCode,`ability-${Date.now()}-${ability}`,String(ability),target.id);}catch(cause){setError(cause instanceof Error?cause.message:'Yetenek kullanılamadı.');}}}/>)}
+        </View>
+      )}
+    </View>}
+    {state.mode!=='drawing_chain'&&state.mode!=='candy_match_arena'&&<View style={styles.playerRow}>{state.players.map(p=><View key={p.id} style={[styles.playerChip,{borderColor:p.id===state.currentPlayerId?palette.cyan:palette.border}]}><Text style={styles.playerName}>{p.name}{p.isHost?' 👑':''}</Text><Text style={styles.playerMeta}>{p.score} P{typeof p.team==='number'?` · ${p.team===0?'KIRMIZI':'MAVİ'}`:''}{p.submitted?' · HAZIR':''}</Text></View>)}</View>}
     {state.phase==='finished' ? <Card style={styles.panel}><Text style={styles.panelTitle}>Maç tamamlandı</Text><Text style={styles.muted}>{state.result}</Text><Button label="Oyun seçimine dön" onPress={()=>void leaveGame()}/></Card> : null}
     {state.mode==='critical_signal'&&state.phase!=='finished'&&<View style={styles.controls}>
       <View style={styles.panel}><Text style={styles.panelTitle}>Mürettebat hattı</Text><Text style={styles.muted}>İpucunu sesli/sohbetten paylaşın. Defuser renk sırasını girsin.</Text>
@@ -283,4 +336,4 @@ export default function ArcadeGameScreen() {
   </ScrollView></Screen>;
 }
 
-const styles=StyleSheet.create({page:{maxWidth:1050,width:'100%',alignSelf:'center',padding:14,paddingBottom:32,gap:10},center:{flex:1,alignItems:'center',justifyContent:'center',gap:16,backgroundColor:palette.bg},header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},heading:{flex:1,minWidth:0,gap:2},back:{color:palette.cyan,fontWeight:'800',fontSize:12},title:{color:palette.text,fontSize:20,fontWeight:'900'},timer:{color:palette.orange,fontWeight:'900',fontVariant:['tabular-nums']},stage:{width:'100%',height:Math.min(560,typeof window!=='undefined'?window.innerWidth*.56:420),minHeight:280,overflow:'hidden',borderRadius:20,borderWidth:1,borderColor:palette.border,backgroundColor:palette.bg,position:'relative'},drawPreview:{position:'absolute',top:0,left:0,width:'100%',height:'100%'},drawStatus:{fontSize:12,fontWeight:'900',textAlign:'center'},canvas:{width:'100%',height:'100%'},playerRow:{flexDirection:'row',flexWrap:'wrap',gap:8},playerChip:{backgroundColor:palette.panel,borderWidth:1,borderRadius:12,paddingVertical:8,paddingHorizontal:12,minWidth:110},playerName:{color:palette.text,fontWeight:'800',fontSize:12},playerMeta:{color:palette.muted,fontSize:10,marginTop:3},controls:{gap:12},panel:{backgroundColor:palette.panel,borderColor:palette.border,borderWidth:1,borderRadius:14,padding:10,gap:7},drawControls:{alignItems:'flex-start'},panelTitle:{fontSize:14,fontWeight:'900',color:palette.text},muted:{fontSize:12,color:palette.muted,lineHeight:18},cyan:{color:palette.cyan,fontWeight:'800'},chat:{gap:5,minHeight:40},chatLine:{fontSize:12,color:palette.text},inline:{flexDirection:'row',alignItems:'center',gap:9,flexWrap:'wrap'},input:{flex:1,minWidth:180,minHeight:46,borderWidth:1,borderColor:palette.border,borderRadius:12,paddingHorizontal:12,color:palette.text,backgroundColor:'#091321'},colorRow:{flexDirection:'row',gap:12,justifyContent:'center'},colorSlot:{width:54,height:54,borderRadius:14,alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:'#ffffff55'},slotText:{color:'#08111c',fontWeight:'900'},ticketRow:{flexDirection:'row',flexWrap:'wrap',gap:8},ticket:{padding:9,borderWidth:1,borderRadius:10},stationRow:{flexDirection:'row',flexWrap:'wrap',gap:8},station:{flex:1,minWidth:110,padding:12,borderWidth:1,borderRadius:14,alignItems:'center',gap:4},stationEmoji:{fontSize:22},stationText:{color:palette.text,fontWeight:'800',fontSize:12},adjustRow:{flexDirection:'row',gap:20,justifyContent:'center',flexWrap:'wrap'},adjust:{alignItems:'center',gap:7},adjustLabel:{color:palette.text,fontWeight:'900',fontSize:13},error:{color:'#ff7584',fontWeight:'700',padding:12}});
+const styles=StyleSheet.create({page:{maxWidth:1050,width:'100%',alignSelf:'center',padding:14,paddingBottom:32,gap:10},candyGrid:{width:'100%',maxWidth:520,aspectRatio:1,alignSelf:'center',flexDirection:'row',flexWrap:'wrap',gap:3,padding:5},candyCell:{width:'12.05%',aspectRatio:1,borderRadius:10,borderWidth:2,alignItems:'center',justifyContent:'center'},candyText:{color:'#FFFFFF',fontSize:18,fontWeight:'900'},center:{flex:1,alignItems:'center',justifyContent:'center',gap:16,backgroundColor:palette.bg},header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},heading:{flex:1,minWidth:0,gap:2},back:{color:palette.cyan,fontWeight:'800',fontSize:12},title:{color:palette.text,fontSize:20,fontWeight:'900'},timer:{color:palette.orange,fontWeight:'900',fontVariant:['tabular-nums']},stage:{width:'100%',height:Math.min(560,typeof window!=='undefined'?window.innerWidth*.56:420),minHeight:280,overflow:'hidden',borderRadius:20,borderWidth:1,borderColor:palette.border,backgroundColor:palette.bg,position:'relative'},drawPreview:{position:'absolute',top:0,left:0,width:'100%',height:'100%'},drawStatus:{fontSize:12,fontWeight:'900',textAlign:'center'},canvas:{width:'100%',height:'100%'},playerRow:{flexDirection:'row',flexWrap:'wrap',gap:8},playerChip:{backgroundColor:palette.panel,borderWidth:1,borderRadius:12,paddingVertical:8,paddingHorizontal:12,minWidth:110},playerName:{color:palette.text,fontWeight:'800',fontSize:12},playerMeta:{color:palette.muted,fontSize:10,marginTop:3},controls:{gap:12},panel:{backgroundColor:palette.panel,borderColor:palette.border,borderWidth:1,borderRadius:14,padding:10,gap:7},drawControls:{alignItems:'flex-start'},panelTitle:{fontSize:14,fontWeight:'900',color:palette.text},muted:{fontSize:12,color:palette.muted,lineHeight:18},cyan:{color:palette.cyan,fontWeight:'800'},chat:{gap:5,minHeight:40},chatLine:{fontSize:12,color:palette.text},inline:{flexDirection:'row',alignItems:'center',gap:9,flexWrap:'wrap'},input:{flex:1,minWidth:180,minHeight:46,borderWidth:1,borderColor:palette.border,borderRadius:12,paddingHorizontal:12,color:palette.text,backgroundColor:'#091321'},colorRow:{flexDirection:'row',gap:12,justifyContent:'center'},colorSlot:{width:54,height:54,borderRadius:14,alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:'#ffffff55'},slotText:{color:'#08111c',fontWeight:'900'},ticketRow:{flexDirection:'row',flexWrap:'wrap',gap:8},ticket:{padding:9,borderWidth:1,borderRadius:10},stationRow:{flexDirection:'row',flexWrap:'wrap',gap:8},station:{flex:1,minWidth:110,padding:12,borderWidth:1,borderRadius:14,alignItems:'center',gap:4},stationEmoji:{fontSize:22},stationText:{color:palette.text,fontWeight:'800',fontSize:12},adjustRow:{flexDirection:'row',gap:20,justifyContent:'center',flexWrap:'wrap'},adjust:{alignItems:'center',gap:7},adjustLabel:{color:palette.text,fontWeight:'900',fontSize:13},error:{color:'#ff7584',fontWeight:'700',padding:12}});
