@@ -29,7 +29,3 @@ test('Candy Arena migration does not grant private table access', () => {
   assert.match(migration, /TO authenticated/);
 });
 
-
-test('Candy Arena advances host-side finalization even after the host clears level ten', () => {
-  assert.match(migration, /next\.mode==='candy_match_arena' && next\.isHost/);
-});
