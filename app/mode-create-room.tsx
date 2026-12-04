@@ -1,4 +1,5 @@
 import { isPartyMode } from '@/features/party/catalog';
+import { isArcadeGameMode } from '@/features/arcade/catalog';
 import { goBackOrReplace } from '@/lib/backNavigation';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -39,7 +40,7 @@ export default function ModeCreateRoomScreen() {
   const categories = CATEGORIES.map((category) => category.id);
 
   const createRoom = async () => {
-    if (isPartyMode(mode.id) && service.kind!=='supabase') { setError('Çevrim içi oyun için Supabase bağlantısıyla giriş yapmalısın.'); return; }
+    if ((isPartyMode(mode.id) || isArcadeGameMode(mode.id)) && service.kind!=='supabase') { setError('Çevrim içi oyun için Supabase bağlantısıyla giriş yapmalısın.'); return; }
     if (!currentPlayer) {
       router.replace('/onboarding');
       return;
