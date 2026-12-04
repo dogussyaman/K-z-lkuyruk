@@ -54,7 +54,9 @@ export default function ArcadeGameScreen() {
         setState(next);
         bridgeRef.current?.setState(next);
         if (next.phase === 'finished') return;
-        if ((next.isHost || (next.mode==='drawing_chain' && next.public.rulesVersion===2)) && next.deadline && new Date(next.deadline).getTime() < Date.now()) {
+        if (next.mode==='candy_match_arena' && next.isHost) {
+          await advanceArcadeGame(roomCode, next.step);
+        } else if ((next.isHost || (next.mode==='drawing_chain' && next.public.rulesVersion===2)) && next.deadline && new Date(next.deadline).getTime() < Date.now()) {
           await advanceArcadeGame(roomCode, next.step);
         }
       } catch (cause) {
