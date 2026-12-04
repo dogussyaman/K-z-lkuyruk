@@ -597,6 +597,18 @@ BEGIN
 END;
 $function$;
 
+
+REVOKE ALL ON FUNCTION public.create_room_with_mode_secure(
+  character varying,character varying,character varying,integer,integer,text[],boolean,text,text
+),public.arcade_start_secure(text,text),public.arcade_state_secure(text),
+  public.arcade_action_secure(text,integer,jsonb),public.arcade_advance_secure(text,integer)
+FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.create_room_with_mode_secure(
+  character varying,character varying,character varying,integer,integer,text[],boolean,text,text
+),public.arcade_start_secure(text,text),public.arcade_state_secure(text),
+  public.arcade_action_secure(text,integer,jsonb),public.arcade_advance_secure(text,integer)
+TO authenticated,service_role;
+
 REVOKE ALL ON FUNCTION public.candy_start_secure(text),public.candy_state_secure(text),
   public.candy_move_secure(text,text,integer,integer,integer),
   public.candy_ability_secure(text,text,text,uuid),
