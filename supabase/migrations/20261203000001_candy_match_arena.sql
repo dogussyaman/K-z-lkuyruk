@@ -598,6 +598,17 @@ END;
 $function$;
 
 
+
+REVOKE ALL ON FUNCTION
+  kizilkuyruk_private.candy_target(integer),
+  kizilkuyruk_private.candy_generate_board(bigint),
+  kizilkuyruk_private.candy_matches(jsonb),
+  kizilkuyruk_private.candy_swap(jsonb,integer,integer),
+  kizilkuyruk_private.candy_has_move(jsonb),
+  kizilkuyruk_private.candy_resolve(jsonb,bigint),
+  kizilkuyruk_private.arcade_room(text)
+FROM PUBLIC,anon,authenticated;
+
 REVOKE ALL ON FUNCTION public.create_room_with_mode_secure(
   character varying,character varying,character varying,integer,integer,text[],boolean,text,text
 ),public.arcade_start_secure(text,text),public.arcade_state_secure(text),
