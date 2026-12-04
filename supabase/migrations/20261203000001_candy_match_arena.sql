@@ -257,25 +257,47 @@ $function$;
 
 CREATE OR REPLACE FUNCTION public.candy_state_secure(p_room_code text)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,public AS $function$
-DECLARE v_room uuid; v_me kizilkuyruk_private.candy_players; v_players jsonb;
+DECLARE
+  v_room uuid;
+  v_me kizilkuyruk_private.candy_players;
+  v_players jsonb;
+  v_room_phase text;
+  v_session_phase text;
+  v_winners uuid[];
+  v_result text;
 BEGIN
   v_room := kizilkuyruk_private.arcade_room(p_room_code);
-  SELECT * INTO v_me FROM kizilkuyruk_private.candy_players WHERE room_id=v_room AND player_id=auth.uid();
+  SELECT r.phase::text INTO v_room_phase FROM public.rooms r WHERE r.id=v_room;
+  SELECT s.phase,s.winner_ids,s.result INTO v_session_phase,v_winners,v_result
+  FROM kizilkuyruk_private.arcade_sessions s WHERE s.room_id=v_room;
+  SELECT * INTO v_me FROM kizilkuyruk_private.candy_players
+  WHERE room_id=v_room AND player_id=auth.uid();
   IF NOT FOUND THEN RETURN jsonb_build_object('phase','lobby'); END IF;
+
   SELECT coalesce(jsonb_agg(jsonb_build_object(
     'id',c.player_id,'name',p.name,'avatarKey',p.avatar_key,'isBot',p.is_bot,'isHost',p.is_host,
-    'submitted',c.status='level_complete','score',c.score,'level',c.level,'completed',c.completed_levels,'status',c.status
+    'submitted',c.status='level_complete','score',c.score,'level',c.level,
+    'completed',c.completed_levels,'status',c.status
   ) ORDER BY c.score DESC,p.joined_at),'[]'::jsonb) INTO v_players
   FROM kizilkuyruk_private.candy_players c
   JOIN public.room_players p ON p.room_id=c.room_id AND p.player_id=c.player_id
   WHERE c.room_id=v_room;
+
   RETURN jsonb_build_object(
-    'mode','candy_match_arena','phase','play','step',coalesce(v_me.level,1),'stateVersion',v_me.state_version,
-    'deadline',v_me.level_deadline,'isHost',(SELECT host_id=auth.uid() FROM public.rooms WHERE id=v_room),
-    'canAct',v_me.status='playing','currentPlayerId',auth.uid(),
+    'mode','candy_match_arena',
+    'phase',CASE WHEN v_room_phase='game_over' OR v_session_phase='finished' THEN 'finished' ELSE 'play' END,
+    'step',coalesce(v_me.level,1),
+    'stateVersion',v_me.state_version,
+    'deadline',v_me.level_deadline,
+    'isHost',(SELECT host_id=auth.uid() FROM public.rooms WHERE id=v_room),
+    'canAct',v_me.status='playing' AND v_room_phase<>'game_over',
+    'currentPlayerId',auth.uid(),
     'public',jsonb_build_object('level',v_me.level,'target',kizilkuyruk_private.candy_target(v_me.level),'seconds',120),
-    'me',jsonb_build_object('board',v_me.board,'score',v_me.score,'credits',v_me.credits,'completedLevels',v_me.completed_levels,'status',v_me.status,'abilityHistory',v_me.ability_history),
-    'players',v_players,'winnerIds','[]'::jsonb,'result',NULL
+    'me',jsonb_build_object('board',v_me.board,'score',v_me.score,'credits',v_me.credits,
+      'completedLevels',v_me.completed_levels,'status',v_me.status,'abilityHistory',v_me.ability_history),
+    'players',v_players,
+    'winnerIds',to_jsonb(coalesce(v_winners,'{}'::uuid[])),
+    'result',v_result
   );
 END;
 $function$;
@@ -292,6 +314,13 @@ BEGIN
   IF EXISTS(SELECT 1 FROM kizilkuyruk_private.candy_move_events WHERE room_id=v_room AND player_id=auth.uid() AND event_id=p_event_id) THEN RETURN; END IF;
   SELECT * INTO v_player FROM kizilkuyruk_private.candy_players WHERE room_id=v_room AND player_id=auth.uid() FOR UPDATE;
   IF NOT FOUND OR v_player.status<> 'playing' THEN RAISE EXCEPTION 'Bu aşamada hamle yapılamaz'; END IF;
+  IF EXISTS (
+    SELECT 1 FROM jsonb_array_elements(v_player.ability_history) AS effect
+    WHERE effect->>'received' IN ('lock_cells','freeze','obstacle')
+      AND nullif(effect->>'until','')::timestamptz > now()
+  ) THEN
+    RAISE EXCEPTION 'Rakip yeteneği nedeniyle hamlelerin geçici olarak kilitlendi';
+  END IF;
   IF v_player.level<>p_step THEN RAISE EXCEPTION 'Eski hamle isteği'; END IF;
   IF v_player.level_deadline IS NOT NULL AND v_player.level_deadline<now() THEN
     UPDATE kizilkuyruk_private.candy_players SET status='failed',state_version=state_version+1 WHERE room_id=v_room AND player_id=auth.uid();
@@ -333,13 +362,16 @@ DECLARE
   v_me kizilkuyruk_private.candy_players;
   v_target kizilkuyruk_private.candy_players;
   v_cost integer;
-  v_history jsonb;
+  v_shielded boolean := false;
 BEGIN
   v_room := kizilkuyruk_private.arcade_room(p_room_code);
   IF coalesce(length(trim(p_event_id)),0)=0 THEN RAISE EXCEPTION 'Etkinlik kimliği gerekli'; END IF;
-  IF EXISTS(SELECT 1 FROM kizilkuyruk_private.candy_ability_events WHERE room_id=v_room AND player_id=auth.uid() AND event_id=p_event_id) THEN RETURN; END IF;
-  SELECT * INTO v_me FROM kizilkuyruk_private.candy_players WHERE room_id=v_room AND player_id=auth.uid() FOR UPDATE;
-  IF NOT FOUND OR v_me.status='finished' THEN RAISE EXCEPTION 'Yetenek kullanılamaz'; END IF;
+  IF EXISTS(SELECT 1 FROM kizilkuyruk_private.candy_ability_events
+    WHERE room_id=v_room AND player_id=auth.uid() AND event_id=p_event_id) THEN RETURN; END IF;
+  SELECT * INTO v_me FROM kizilkuyruk_private.candy_players
+  WHERE room_id=v_room AND player_id=auth.uid() FOR UPDATE;
+  IF NOT FOUND OR v_me.status<>'playing' THEN RAISE EXCEPTION 'Yetenek kullanılamaz'; END IF;
+
   v_cost := CASE p_ability
     WHEN 'extra_time' THEN 2 WHEN 'shield' THEN 3 WHEN 'shuffle' THEN 2
     WHEN 'score_bonus' THEN 4 WHEN 'lock_cells' THEN 4 WHEN 'time_penalty' THEN 5
@@ -347,11 +379,16 @@ BEGIN
   END;
   IF v_cost=999 THEN RAISE EXCEPTION 'Geçersiz yetenek'; END IF;
   IF v_me.credits < v_cost THEN RAISE EXCEPTION 'Yeterli puan kredisi yok'; END IF;
+
   IF p_ability IN ('lock_cells','time_penalty','freeze','obstacle') THEN
     IF p_target_player_id IS NULL OR p_target_player_id=auth.uid() THEN RAISE EXCEPTION 'Geçerli rakip gerekli'; END IF;
     SELECT * INTO v_target FROM kizilkuyruk_private.candy_players
     WHERE room_id=v_room AND player_id=p_target_player_id FOR UPDATE;
-    IF NOT FOUND THEN RAISE EXCEPTION 'Rakip bulunamadı'; END IF;
+    IF NOT FOUND OR v_target.status<>'playing' THEN RAISE EXCEPTION 'Rakip şu anda hedef alınamaz'; END IF;
+    SELECT EXISTS (
+      SELECT 1 FROM jsonb_array_elements(v_target.ability_history) AS effect
+      WHERE nullif(effect->>'shieldUntil','')::timestamptz > now()
+    ) INTO v_shielded;
   END IF;
 
   UPDATE kizilkuyruk_private.candy_players
@@ -360,28 +397,31 @@ BEGIN
       ability_history=ability_history || jsonb_build_object('ability',p_ability,'target',p_target_player_id,'createdAt',now()),
       state_version=state_version+1
   WHERE room_id=v_room AND player_id=auth.uid();
+
   IF p_ability='shuffle' THEN
-    UPDATE kizilkuyruk_private.candy_players SET board=kizilkuyruk_private.candy_generate_board(seed+state_version*31),state_version=state_version+1
+    UPDATE kizilkuyruk_private.candy_players
+    SET board=kizilkuyruk_private.candy_generate_board(seed+state_version*31),state_version=state_version+1
     WHERE room_id=v_room AND player_id=auth.uid();
-  END IF;
-  IF p_ability='score_bonus' THEN
+  ELSIF p_ability='score_bonus' THEN
     UPDATE kizilkuyruk_private.candy_players SET score=score+500,state_version=state_version+1
     WHERE room_id=v_room AND player_id=auth.uid();
-  END IF;
-  IF p_ability='shield' THEN
-    UPDATE kizilkuyruk_private.candy_players SET ability_history=ability_history || jsonb_build_object('shieldUntil',now()+interval '30 seconds')
+  ELSIF p_ability='shield' THEN
+    UPDATE kizilkuyruk_private.candy_players
+    SET ability_history=ability_history || jsonb_build_object('shieldUntil',now()+interval '30 seconds'),
+        state_version=state_version+1
     WHERE room_id=v_room AND player_id=auth.uid();
-  END IF;
-  IF p_ability IN ('lock_cells','freeze','obstacle') THEN
+  ELSIF p_ability IN ('lock_cells','freeze','obstacle') AND NOT v_shielded THEN
     UPDATE kizilkuyruk_private.candy_players
-    SET ability_history=ability_history || jsonb_build_object('received',p_ability,'until',now()+interval '20 seconds'),state_version=state_version+1
+    SET ability_history=ability_history || jsonb_build_object('received',p_ability,'until',now()+interval '20 seconds'),
+        state_version=state_version+1
+    WHERE room_id=v_room AND player_id=p_target_player_id;
+  ELSIF p_ability='time_penalty' AND NOT v_shielded THEN
+    UPDATE kizilkuyruk_private.candy_players
+    SET level_deadline=greatest(now(),level_deadline-interval '15 seconds'),
+        state_version=state_version+1
     WHERE room_id=v_room AND player_id=p_target_player_id;
   END IF;
-  IF p_ability='time_penalty' THEN
-    UPDATE kizilkuyruk_private.candy_players
-    SET level_deadline=greatest(now(),level_deadline-interval '15 seconds'),state_version=state_version+1
-    WHERE room_id=v_room AND player_id=p_target_player_id;
-  END IF;
+
   INSERT INTO kizilkuyruk_private.candy_ability_events(room_id,player_id,event_id,ability,target_player_id,cost)
   VALUES(v_room,auth.uid(),p_event_id,p_ability,p_target_player_id,v_cost);
 END;
@@ -389,24 +429,65 @@ $function$;
 
 CREATE OR REPLACE FUNCTION public.candy_advance_secure(p_room_code text)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $function$
-DECLARE v_room uuid; v_player record; v_finished integer;
+DECLARE
+  v_room uuid;
+  v_player record;
+  v_total integer;
+  v_done integer;
+  v_high_score integer;
+  v_winners uuid[];
+  v_result text;
 BEGIN
   v_room := kizilkuyruk_private.arcade_room(p_room_code);
+  IF (SELECT host_id FROM public.rooms WHERE id=v_room)<>auth.uid() THEN
+    RAISE EXCEPTION 'Şeker Arenası aşamasını yalnızca oda sahibi ilerletebilir';
+  END IF;
+
   FOR v_player IN
-    SELECT * FROM kizilkuyruk_private.candy_players WHERE room_id=v_room AND status='level_complete' FOR UPDATE
+    SELECT * FROM kizilkuyruk_private.candy_players
+    WHERE room_id=v_room AND status='level_complete'
+    FOR UPDATE
   LOOP
     UPDATE kizilkuyruk_private.candy_players
-    SET status='playing',level_deadline=now()+interval '120 seconds',board=kizilkuyruk_private.candy_generate_board(seed+level*97),state_version=state_version+1
+    SET status='playing',
+        level_deadline=now()+interval '120 seconds',
+        board=kizilkuyruk_private.candy_generate_board(seed+level*97),
+        state_version=state_version+1
     WHERE room_id=v_room AND player_id=v_player.player_id;
   END LOOP;
+
   UPDATE kizilkuyruk_private.candy_players
   SET status='failed',state_version=state_version+1
-  WHERE room_id=v_room AND status='playing' AND level_deadline IS NOT NULL AND level_deadline<now();
-  SELECT count(*) INTO v_finished FROM kizilkuyruk_private.candy_players
-  WHERE room_id=v_room AND status IN ('finished','failed');
-  IF v_finished=(SELECT count(*) FROM kizilkuyruk_private.candy_players WHERE room_id=v_room) THEN
-    UPDATE public.rooms SET phase='game_over',finished_at=now(),updated_at=now(),state_version=state_version+1
-    WHERE id=v_room;
+  WHERE room_id=v_room AND status='playing'
+    AND level_deadline IS NOT NULL AND level_deadline<now();
+
+  SELECT count(*),count(*) FILTER (WHERE status IN ('finished','failed'))
+  INTO v_total,v_done
+  FROM kizilkuyruk_private.candy_players WHERE room_id=v_room;
+
+  IF v_total>0 AND v_done=v_total THEN
+    SELECT max(score) INTO v_high_score
+    FROM kizilkuyruk_private.candy_players WHERE room_id=v_room;
+    SELECT array_agg(player_id ORDER BY player_id) INTO v_winners
+    FROM kizilkuyruk_private.candy_players
+    WHERE room_id=v_room AND score=v_high_score;
+
+    v_result := format('Şeker Arenası tamamlandı. En yüksek skor: %s puan.',coalesce(v_high_score,0));
+
+    UPDATE public.room_players rp
+    SET score=cp.score
+    FROM kizilkuyruk_private.candy_players cp
+    WHERE cp.room_id=v_room AND cp.player_id=rp.player_id AND rp.room_id=v_room;
+
+    UPDATE kizilkuyruk_private.arcade_sessions
+    SET phase='finished',deadline=NULL,winner_ids=coalesce(v_winners,'{}'::uuid[]),
+        result=v_result,updated_at=now()
+    WHERE room_id=v_room;
+
+    UPDATE public.rooms
+    SET phase='game_over',finished_at=coalesce(finished_at,now()),
+        updated_at=now(),state_version=state_version+1
+    WHERE id=v_room AND phase<>'game_over';
   END IF;
 END;
 $function$;
