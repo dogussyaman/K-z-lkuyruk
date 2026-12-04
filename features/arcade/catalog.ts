@@ -5,6 +5,7 @@ export const ARCADE_GAME_IDS = [
   'drawing_chain',
   'kitchen_chaos',
   'pirate_cannon',
+  'candy_match_arena',
 ] as const satisfies readonly GameMode[];
 
 export type ArcadeGameMode = (typeof ARCADE_GAME_IDS)[number];
